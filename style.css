@@ -1,0 +1,9 @@
+* {
+ background-color: rgb(27, 27, 27);   
+}
+
+.game {
+    background-color: red;
+    color: aliceblue;
+    font-size: 100px;
+}
