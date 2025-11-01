@@ -1,9 +1,220 @@
+/* ===== General Reset ===== */
 * {
- background-color: rgb(27, 27, 27);   
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-.game {
-    background-color: red;
-    color: aliceblue;
-    font-size: 100px;
+/* ===== Page Layout ===== */
+body {
+  background: linear-gradient(180deg, #050505 0%, #121212 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: "Poppins", sans-serif;
+  color: #f5f5f5;
+  padding: 32px 16px;
+}
+
+.layout {
+  width: min(90vw, 1200px);
+  min-height: min(85vh, 900px);
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+  align-items: center;
+}
+
+.layout > .panel {
+  width: clamp(700px, 80%, 960px);
+}
+
+.panel {
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 32px;
+}
+
+.title {
+  font-size: 2.75rem;
+  letter-spacing: 4px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.tagline {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #b5b5b5;
+  margin-bottom: 32px;
+}
+
+.cta {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+button {
+  font-family: inherit;
+  font-size: 1.1rem;
+  padding: 12px 32px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+button#startButton {
+  background: linear-gradient(135deg, #34d399, #3b82f6);
+  color: #030712;
+}
+
+button.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f5f5;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.details h2 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.details ul {
+  list-style: disc;
+  padding-left: 20px;
+  color: #cfcfcf;
+  line-height: 1.6;
+}
+
+.hud {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.hidden {
+  display: none;
+}
+
+/* ===== Game Area ===== */
+#game {
+  position: relative;
+  display: grid;
+  border: 3px solid #fff;
+  background: #222;
+  overflow: hidden;
+  margin: 0;
+}
+
+.topbar {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.topbar button {
+  pointer-events: auto;
+}
+
+.panel#gameScreen {
+  padding: 0;
+  background: transparent;
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+#livesHud {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  pointer-events: auto;
+}
+
+#livesHud .heart {
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.4));
+  transition: opacity 0.2s ease;
+}
+
+#livesHud .heart.lost {
+  opacity: 0.3;
+  filter: grayscale(100%);
+}
+
+/* ===== Player ===== */
+#player {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  transition: transform 0.05s linear;
+}
+
+/* ===== Enemies ===== */
+.enemy {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+}
+
+/* ===== Portals ===== */
+.portal {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  animation: portal-glow 2s infinite ease-in-out;
+}
+
+/* ===== Tiles ===== */
+.tile {
+  width: 80px;
+  height: 80px;
+}
+
+.tile.floor {
+  background: #2e2e2e;
+}
+
+.tile.wall {
+  background: #444;
+  border: 2px solid #666;
+}
+
+.box {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  object-fit: cover;
+  image-rendering: pixelated;
+  z-index: 1;
+}
+
+/* Glow effect for portals */
+@keyframes portal-glow {
+  0%, 100% { filter: drop-shadow(0 0 5px cyan); }
+  50% { filter: drop-shadow(0 0 20px cyan); }
+}
+
+/* ===== HUD ===== */
+#hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 18px;
 }
