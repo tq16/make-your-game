@@ -1,4 +1,4 @@
-const startButton = document.getElementById("startButton");
+const difficultyButtons = document.querySelectorAll("[data-difficulty]");
 const backgroundAudio = new Audio("./assets/sounds/bgSound.wav");
 backgroundAudio.loop = true;
 backgroundAudio.volume = 0.6;
@@ -65,11 +65,15 @@ document.addEventListener("keydown", primeAudio, { once: true });
 document.addEventListener("touchstart", primeAudio, { once: true });
 document.addEventListener("click", primeAudio, { once: true });
 
-startButton?.addEventListener("click", (event) => {
-  event.preventDefault();
-  playClickSound();
-  unlockBackgroundAudio();
-  setTimeout(() => {
-    window.location.href = "game.html";
-  }, 120);
+difficultyButtons.forEach((button) => {
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    const { difficulty } = button.dataset;
+    if (!difficulty) return;
+    playClickSound();
+    unlockBackgroundAudio();
+    setTimeout(() => {
+      window.location.href = `game.html?difficulty=${difficulty}`;
+    }, 120);
+  });
 });

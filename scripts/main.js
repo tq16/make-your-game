@@ -1,21 +1,109 @@
-// === Select the game container ===
 const game = document.getElementById("game");
+const gameScreen = document.getElementById("gameScreen");
+const backButton = document.getElementById("backButton");
 
-// === Grid Setup ===
 const tileSize = 80;
-const boxSize = 96;
-const mapLayout = [
-  "##########",
-  "#......E.#",
-  "#.B##....#",
-  "#...B....#",
-  "#....##..#",
-  "#........#",
-  "##########",
-];
+const boxSize = 72;
+const targetSize = 56;
+const exitPortalSize = 68;
 
+const mapSets = {
+  easy: [
+    [
+      "#########",
+      "#..T..X.#",
+      "#...##..#",
+      "#.B..E..#",
+      "#..B.#..#",
+      "#..P...T#",
+      "#.......#",
+      "#########",
+    ],
+    [
+      "#########",
+      "#P..#..X#",
+      "#..B#...#",
+      "#..T..E.#",
+      "#...#...#",
+      "#T..#.B.#",
+      "#.......#",
+      "#########",
+    ],
+  ],
+  normal: [
+    [
+      "###########",
+      "#P..B...T.#",
+      "#....#....#",
+      "#..B...T..#",
+      "#....#....#",
+      "#..E...X..#",
+      "#..B...T..#",
+      "###########",
+    ],
+    [
+      "###########",
+      "#P..B..T..#",
+      "#..#...#..#",
+      "#..B..T...#",
+      "#..#...#..#",
+      "#..B..T.X.#",
+      "#..E......#",
+      "###########",
+    ],
+  ],
+  hard: [
+    [
+      "#############",
+      "#P..B...#..T#",
+      "#..#...#.#..#",
+      "#..B...T....#",
+      "#..#.#.#.#..#",
+      "#..T...B..X.#",
+      "#..#...#.#..#",
+      "#..E..T..B..#",
+      "#############",
+    ],
+    [
+      "#############",
+      "#P..B#...T..#",
+      "#..#.#.#.#..#",
+      "#..B...T....#",
+      "#..###.#.##.#",
+      "#..T...B..X.#",
+      "#..#.#.#.#..#",
+      "#..E..T..B..#",
+      "#############",
+    ],
+  ],
+};
+
+const defaultDifficulty = "easy";
+const urlParams = new URLSearchParams(window.location.search);
+const requestedDifficulty =
+  urlParams.get("difficulty")?.toLowerCase() ?? defaultDifficulty;
+const activeDifficulty = mapSets[requestedDifficulty]
+  ? requestedDifficulty
+  : defaultDifficulty;
+const activeMapLayout = pickRandom(mapSets[activeDifficulty]);
+const parsedMap = parseMapLayout(activeMapLayout);
+const mapLayout = parsedMap.baseLayout;
 const rows = mapLayout.length;
 const cols = mapLayout[0].length;
+const difficultyLabel =
+  activeDifficulty.charAt(0).toUpperCase() + activeDifficulty.slice(1);
+
+if (game) {
+  game.style.width = `${cols * tileSize}px`;
+  game.style.height = `${rows * tileSize}px`;
+  game.style.gridTemplateColumns = `repeat(${cols}, ${tileSize}px)`;
+  game.style.gridTemplateRows = `repeat(${rows}, ${tileSize}px)`;
+}
+
+if (gameScreen) {
+  gameScreen.style.width = `${cols * tileSize}px`;
+  gameScreen.style.height = `${rows * tileSize}px`;
+}
 
 const initialLives = 3;
 let lives = initialLives;
@@ -30,34 +118,145 @@ const movementVectors = [
   { row: 0, col: 1 },
 ];
 
-const gameScreen = document.getElementById("gameScreen");
-const backButton = document.getElementById("backButton");
-const backgroundAudio = new Audio("./assets/sounds/bgSound.wav");
-backgroundAudio.loop = true;
-backgroundAudio.volume = 0.6;
-const uiClickSrc = "./assets/sounds/choose.wav";
-const uiClickVolume = 0.9;
-const uiClickAudio = new Audio(uiClickSrc);
+const gameAudio = {
+  background: new Audio("./assets/sounds/bgSound.wav"),
+  clickSrc: "./assets/sounds/choose.wav",
+  clickVolume: 0.9,
+};
+gameAudio.background.loop = true;
+gameAudio.background.volume = 0.6;
+const uiClickAudio = new Audio(gameAudio.clickSrc);
 uiClickAudio.preload = "auto";
-uiClickAudio.volume = uiClickVolume;
+uiClickAudio.volume = gameAudio.clickVolume;
 
-let enemyRow = null;
-let enemyCol = null;
+const livesHud =
+  document.getElementById("livesHud") ??
+  (() => {
+    const fallbackHud = document.createElement("div");
+    fallbackHud.id = "livesHud";
+    document.body.appendChild(fallbackHud);
+    return fallbackHud;
+  })();
+
+const boxes = new Map();
+const targetElements = new Map();
+const targetKeys = new Set(
+  parsedMap.targets.map(({ row, col }) => posKey(row, col)),
+);
+
+let enemyRow = parsedMap.enemyStart?.row ?? null;
+let enemyCol = parsedMap.enemyStart?.col ?? null;
 let enemy = null;
 let enemyMoveTimer = null;
+let playerPortalElement = null;
+let playerPortal = parsedMap.playerPortal;
+
+mapLayout.forEach((row, rowIndex) => {
+  [...row].forEach((cell, colIndex) => {
+    const tile = document.createElement("div");
+    tile.classList.add("tile");
+    tile.dataset.row = rowIndex;
+    tile.dataset.col = colIndex;
+    const isWall = cell === "#";
+    tile.classList.add(isWall ? "wall" : "floor");
+    game.appendChild(tile);
+  });
+});
+
+parsedMap.targets.forEach(({ row, col }) => {
+  const key = posKey(row, col);
+  const portal = document.createElement("div");
+  portal.classList.add("portal-target");
+  portal.style.width = `${targetSize}px`;
+  portal.style.height = `${targetSize}px`;
+  positionElement(portal, row, col, targetSize);
+  targetElements.set(key, portal);
+  game.appendChild(portal);
+});
+
+if (!playerPortal) {
+  playerPortal = parsedMap.playerStart;
+}
+
+if (playerPortal) {
+  playerPortalElement = document.createElement("div");
+  playerPortalElement.classList.add("player-portal");
+  playerPortalElement.style.width = `${exitPortalSize}px`;
+  playerPortalElement.style.height = `${exitPortalSize}px`;
+  positionElement(
+    playerPortalElement,
+    playerPortal.row,
+    playerPortal.col,
+    exitPortalSize,
+  );
+  game.appendChild(playerPortalElement);
+}
+
+parsedMap.boxes.forEach(({ row, col }) => {
+  const box = document.createElement("img");
+  box.src = "./assets/images/portal1.png";
+  box.classList.add("box");
+  box.style.width = `${boxSize}px`;
+  box.style.height = `${boxSize}px`;
+  box.draggable = false;
+  positionElement(box, row, col, boxSize);
+  boxes.set(posKey(row, col), box);
+  game.appendChild(box);
+});
+
+if (enemyRow !== null && enemyCol !== null) {
+  enemy = document.createElement("img");
+  enemy.src = "./assets/images/enemy.png";
+  enemy.id = "enemy";
+  enemy.classList.add("enemy");
+  enemy.style.position = "absolute";
+  enemy.style.width = `${tileSize}px`;
+  enemy.style.height = `${tileSize}px`;
+  enemy.style.pointerEvents = "none";
+  enemy.style.zIndex = "1";
+  game.appendChild(enemy);
+  positionElement(enemy, enemyRow, enemyCol);
+}
+
+const player = document.createElement("img");
+player.src = "./assets/images/player.png";
+player.id = "player";
+player.style.position = "absolute";
+player.style.width = `${tileSize}px`;
+player.style.height = `${tileSize}px`;
+player.style.pointerEvents = "none";
+player.style.zIndex = "2";
+player.draggable = false;
+game.appendChild(player);
+
+let playerRow = parsedMap.playerStart.row;
+let playerCol = parsedMap.playerStart.col;
+
+function positionElement(element, row, col, size = tileSize) {
+  const offset = (tileSize - size) / 2;
+  element.style.left = `${col * tileSize + offset}px`;
+  element.style.top = `${row * tileSize + offset}px`;
+}
+
+function updatePlayerPosition() {
+  positionElement(player, playerRow, playerCol);
+}
+
+updatePlayerPosition();
+renderLives();
+updateTargetVisuals();
+updatePlayerPortalState();
 
 function playClickSound() {
   const click = uiClickAudio.cloneNode();
-  click.volume = uiClickVolume;
+  click.volume = gameAudio.clickVolume;
   click.play().catch(() => {});
 }
 
 function ensureBackgroundAudio() {
-  if (backgroundAudio.paused) {
-    backgroundAudio.currentTime = 0;
-    backgroundAudio.play().catch(() => {
-      // Ignore autoplay rejections; user can retry via interaction
-    });
+  if (gameAudio.background.paused) {
+    gameAudio.background.currentTime = 0;
+    gameAudio.background.play().catch(() => {});
   }
 }
 
@@ -75,96 +274,8 @@ function primeAudio() {
 
 document.addEventListener("click", primeAudio, { once: true });
 document.addEventListener("keydown", primeAudio, { once: true });
-
-game.style.width = `${cols * tileSize}px`;
-game.style.height = `${rows * tileSize}px`;
-game.style.gridTemplateColumns = `repeat(${cols}, ${tileSize}px)`;
-game.style.gridTemplateRows = `repeat(${rows}, ${tileSize}px)`;
-
-if (gameScreen) {
-  gameScreen.style.width = `${cols * tileSize}px`;
-  gameScreen.style.height = `${rows * tileSize}px`;
-}
-
-const livesHud =
-  document.getElementById("livesHud") ??
-  (() => {
-    const fallbackHud = document.createElement("div");
-    fallbackHud.id = "livesHud";
-    document.body.appendChild(fallbackHud);
-    return fallbackHud;
-  })();
-
-const boxes = new Map();
-
-mapLayout.forEach((row, rowIndex) => {
-  [...row].forEach((cell, colIndex) => {
-    const tile = document.createElement("div");
-    tile.classList.add("tile");
-    tile.dataset.row = rowIndex;
-    tile.dataset.col = colIndex;
-
-    const isWall = cell === "#";
-    tile.classList.add(isWall ? "wall" : "floor");
-
-    game.appendChild(tile);
-
-    if (cell === "B") {
-      const box = document.createElement("img");
-      box.src = "./assets/images/box.png";
-      box.classList.add("box");
-      box.style.width = `${boxSize}px`;
-      box.style.height = `${boxSize}px`;
-      positionElement(box, rowIndex, colIndex, boxSize);
-      boxes.set(`${rowIndex},${colIndex}`, box);
-      game.appendChild(box);
-    } else if (cell === "E") {
-      enemyRow = rowIndex;
-      enemyCol = colIndex;
-    }
-  });
-});
-
-if (enemyRow !== null && enemyCol !== null) {
-  enemy = document.createElement("img");
-  enemy.src = "./assets/images/enemy.png";
-  enemy.id = "enemy";
-  enemy.classList.add("enemy");
-  enemy.style.position = "absolute";
-  enemy.style.width = `${tileSize}px`;
-  enemy.style.height = `${tileSize}px`;
-  enemy.style.pointerEvents = "none";
-  enemy.style.zIndex = "1";
-  game.appendChild(enemy);
-  positionElement(enemy, enemyRow, enemyCol);
-}
-
-// === Player Setup ===
-const player = document.createElement("img");
-player.src = "./assets/images/player.png";
-player.id = "player";
-player.style.position = "absolute";
-player.style.width = `${tileSize}px`;
-player.style.height = `${tileSize}px`;
-player.style.pointerEvents = "none";
-player.style.zIndex = "2";
-player.draggable = false;
-game.appendChild(player);
-
-function positionElement(element, row, col, size = tileSize) {
-  const offset = (tileSize - size) / 2;
-  element.style.left = `${col * tileSize + offset}px`;
-  element.style.top = `${row * tileSize + offset}px`;
-}
-
-let playerRow = 1;
-let playerCol = 1;
-
-function updatePlayerPosition() {
-  positionElement(player, playerRow, playerCol);
-}
-
-updatePlayerPosition();
+document.addEventListener("pointerdown", primeAudio, { once: true });
+document.addEventListener("touchstart", primeAudio, { once: true });
 
 function renderLives() {
   livesHud.innerHTML = "";
@@ -185,26 +296,26 @@ function isBlocked(row, col) {
     row < 0 || row >= rows || col < 0 || col >= cols;
   if (outOfBounds) return true;
   if (mapLayout[row][col] === "#") return true;
-  if (boxes.has(`${row},${col}`)) return true;
+  if (boxes.has(posKey(row, col))) return true;
   if (enemyRow === row && enemyCol === col) return true;
   return false;
 }
 
 function findRespawnLocation() {
-  const start = { row: 1, col: 1 };
+  const start = { row: parsedMap.playerStart.row, col: parsedMap.playerStart.col };
   if (!isBlocked(start.row, start.col)) {
     return start;
   }
 
   const queue = [start];
-  const visited = new Set([`${start.row},${start.col}`]);
+  const visited = new Set([posKey(start.row, start.col)]);
 
   while (queue.length > 0) {
     const current = queue.shift();
     for (const dir of movementVectors) {
       const nextRow = current.row + dir.row;
       const nextCol = current.col + dir.col;
-      const key = `${nextRow},${nextCol}`;
+      const key = posKey(nextRow, nextCol);
       if (visited.has(key)) continue;
       visited.add(key);
 
@@ -271,7 +382,7 @@ function moveEnemy() {
       nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols;
     if (outOfBounds) continue;
     if (mapLayout[nextRow][nextCol] === "#") continue;
-    if (boxes.has(`${nextRow},${nextCol}`)) continue;
+    if (boxes.has(posKey(nextRow, nextCol))) continue;
 
     enemyRow = nextRow;
     enemyCol = nextCol;
@@ -318,10 +429,9 @@ document.addEventListener("keydown", (event) => {
   const isOutOfBounds =
     nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols;
   if (isOutOfBounds) return;
-
   if (mapLayout[nextRow][nextCol] === "#") return;
 
-  const boxKey = `${nextRow},${nextCol}`;
+  const boxKey = posKey(nextRow, nextCol);
   const box = boxes.get(boxKey);
 
   if (box) {
@@ -334,13 +444,11 @@ document.addEventListener("keydown", (event) => {
       boxTargetCol < 0 ||
       boxTargetCol >= cols;
     if (boxOutOfBounds) return;
-
     if (mapLayout[boxTargetRow][boxTargetCol] === "#") return;
     if (enemyRow === boxTargetRow && enemyCol === boxTargetCol) return;
 
-    const targetKey = `${boxTargetRow},${boxTargetCol}`;
+    const targetKey = posKey(boxTargetRow, boxTargetCol);
     if (boxes.has(targetKey)) return;
-
     if (enemyRow === nextRow && enemyCol === nextCol) return;
 
     boxes.delete(boxKey);
@@ -352,9 +460,49 @@ document.addEventListener("keydown", (event) => {
   playerCol = nextCol;
   updatePlayerPosition();
   checkPlayerEnemyCollision();
+  updateTargetVisuals();
+  updatePlayerPortalState();
+  checkWinCondition();
 });
 
-renderLives();
+function areBoxesDelivered() {
+  if (targetKeys.size === 0) {
+    return boxes.size === 0;
+  }
+  for (const key of targetKeys) {
+    if (!boxes.has(key)) return false;
+  }
+  return true;
+}
+
+function updateTargetVisuals() {
+  targetElements.forEach((element, key) => {
+    if (boxes.has(key)) {
+      element.classList.add("filled");
+    } else {
+      element.classList.remove("filled");
+    }
+  });
+}
+
+function updatePlayerPortalState() {
+  if (!playerPortalElement) return;
+  playerPortalElement.classList.toggle("active", areBoxesDelivered());
+}
+
+function checkWinCondition() {
+  if (!playerPortal) return;
+  if (!areBoxesDelivered()) return;
+  const onPortal =
+    playerRow === playerPortal.row && playerCol === playerPortal.col;
+  if (!onPortal) return;
+  stopEnemyMovement();
+  setTimeout(() => {
+    alert(`You cleared the ${difficultyLabel} portal run!`);
+    window.location.href = "index.html";
+  }, 150);
+}
+
 startEnemyMovement();
 checkPlayerEnemyCollision();
 ensureBackgroundAudio();
@@ -367,3 +515,78 @@ backButton?.addEventListener("click", (event) => {
     window.location.href = "index.html";
   }, 120);
 });
+
+function posKey(row, col) {
+  return `${row},${col}`;
+}
+
+function pickRandom(list) {
+  if (!Array.isArray(list) || list.length === 0) {
+    throw new Error("No maps available for the selected difficulty.");
+  }
+  const index = Math.floor(Math.random() * list.length);
+  return list[index];
+}
+
+function parseMapLayout(layoutRows) {
+  const data = {
+    baseLayout: [],
+    boxes: [],
+    targets: [],
+    playerStart: null,
+    playerPortal: null,
+    enemyStart: null,
+  };
+
+  layoutRows.forEach((row, rowIndex) => {
+    const normalized = row
+      .split("")
+      .map((char, colIndex) => {
+        switch (char) {
+          case "#":
+            return "#";
+          case "B":
+            data.boxes.push({ row: rowIndex, col: colIndex });
+            return ".";
+          case "T":
+            data.targets.push({ row: rowIndex, col: colIndex });
+            return ".";
+          case "P":
+            data.playerStart = { row: rowIndex, col: colIndex };
+            return ".";
+          case "X":
+            data.playerPortal = { row: rowIndex, col: colIndex };
+            return ".";
+          case "E":
+            if (!data.enemyStart) {
+              data.enemyStart = { row: rowIndex, col: colIndex };
+            }
+            return ".";
+          default:
+            return ".";
+        }
+      })
+      .join("");
+    data.baseLayout.push(normalized);
+  });
+
+  if (!data.playerStart) {
+    data.playerStart = data.playerPortal ?? findFirstWalkable(data.baseLayout);
+  }
+  if (!data.playerPortal) {
+    data.playerPortal = data.playerStart;
+  }
+
+  return data;
+}
+
+function findFirstWalkable(layout) {
+  for (let row = 0; row < layout.length; row += 1) {
+    for (let col = 0; col < layout[row].length; col += 1) {
+      if (layout[row][col] !== "#") {
+        return { row, col };
+      }
+    }
+  }
+  return { row: 1, col: 1 };
+}
