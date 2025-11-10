@@ -55,8 +55,8 @@ const mapSets = {
   hard: [
     [
       "#############",
-      "#P..B...#..T#",
-      "#..#...#.#..#",
+      "#P......#..T#",
+      "#..#.B.#.#..#",
       "#..B...T....#",
       "#..#.#.#.#..#",
       "#..T...B..X.#",
@@ -78,6 +78,12 @@ const mapSets = {
   ],
 };
 
+const difficultyTimeLimits = {
+  easy: 90,
+  normal: 75,
+  hard: 45,
+};
+
 const defaultDifficulty = "easy";
 const urlParams = new URLSearchParams(window.location.search);
 const requestedDifficulty =
@@ -91,7 +97,12 @@ const mapLayout = parsedMap.baseLayout;
 const rows = mapLayout.length;
 const cols = mapLayout[0].length;
 const difficultyLabel =
-  activeDifficulty.charAt(0).toUpperCase() + activeDifficulty.slice(1);
+  activeDifficulty.charAt(10).toUpperCase() + activeDifficulty.slice(1);
+const levelTimeLimitSeconds =
+  difficultyTimeLimits[activeDifficulty] ?? difficultyTimeLimits.easy;
+let remainingTimeMs = levelTimeLimitSeconds * 1000;
+let timerExpired = false;
+let lastDisplayedTimer = "";
 
 if (game) {
   game.style.width = `${cols * tileSize}px`;
@@ -138,6 +149,15 @@ const livesHud =
     return fallbackHud;
   })();
 
+const timerHud =
+  document.getElementById("timerHud") ??
+  (() => {
+    const fallbackTimer = document.createElement("div");
+    fallbackTimer.id = "timerHud";
+    document.body.appendChild(fallbackTimer);
+    return fallbackTimer;
+  })();
+
 const boxes = new Map();
 const targetElements = new Map();
 const targetKeys = new Set(
@@ -147,7 +167,10 @@ const targetKeys = new Set(
 let enemyRow = parsedMap.enemyStart?.row ?? null;
 let enemyCol = parsedMap.enemyStart?.col ?? null;
 let enemy = null;
-let enemyMoveTimer = null;
+let animationFrameId = null;
+let lastEnemyMoveTime = 0;
+let lastFrameTime = 0;
+let gameLoopActive = false;
 let playerPortalElement = null;
 let playerPortal = parsedMap.playerPortal;
 
@@ -234,8 +257,9 @@ let playerCol = parsedMap.playerStart.col;
 
 function positionElement(element, row, col, size = tileSize) {
   const offset = (tileSize - size) / 2;
-  element.style.left = `${col * tileSize + offset}px`;
-  element.style.top = `${row * tileSize + offset}px`;
+  const x = col * tileSize + offset;
+  const y = row * tileSize + offset;
+  element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 }
 
 function updatePlayerPosition() {
@@ -246,6 +270,7 @@ updatePlayerPosition();
 renderLives();
 updateTargetVisuals();
 updatePlayerPortalState();
+updateTimerDisplay(true);
 
 function playClickSound() {
   const click = uiClickAudio.cloneNode();
@@ -349,7 +374,7 @@ function handlePlayerHit() {
   renderLives();
 
   if (lives <= 0) {
-    stopEnemyMovement();
+    stopGameLoop();
     setTimeout(() => {
       alert("You lost all your lives! Returning to the main menu.");
       window.location.href = "index.html";
@@ -393,15 +418,48 @@ function moveEnemy() {
   checkPlayerEnemyCollision();
 }
 
-function startEnemyMovement() {
-  if (!enemy || enemyMoveTimer) return;
-  enemyMoveTimer = setInterval(moveEnemy, enemyMoveIntervalMs);
+function handleEnemyStep(timestamp) {
+  if (!enemy) return;
+  if (!lastEnemyMoveTime) {
+    lastEnemyMoveTime = timestamp;
+  }
+  if (timestamp - lastEnemyMoveTime >= enemyMoveIntervalMs) {
+    moveEnemy();
+    lastEnemyMoveTime = timestamp;
+  }
 }
 
-function stopEnemyMovement() {
-  if (!enemyMoveTimer) return;
-  clearInterval(enemyMoveTimer);
-  enemyMoveTimer = null;
+function startGameLoop() {
+  if (gameLoopActive) return;
+  gameLoopActive = true;
+  const loop = (timestamp) => {
+    if (!gameLoopActive) return;
+
+    if (!lastFrameTime) {
+      lastFrameTime = timestamp;
+    }
+
+    handleEnemyStep(timestamp);
+
+    const delta = timestamp - lastFrameTime;
+    lastFrameTime = timestamp;
+    tickTimer(delta);
+
+    if (!gameLoopActive) return;
+    animationFrameId = requestAnimationFrame(loop);
+  };
+  animationFrameId = requestAnimationFrame(loop);
+}
+
+function stopGameLoop() {
+  if (!gameLoopActive) return;
+  gameLoopActive = false;
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+  lastEnemyMoveTime = 0;
+  lastFrameTime = 0;
 }
 
 const directions = {
@@ -420,6 +478,7 @@ const directions = {
 };
 
 document.addEventListener("keydown", (event) => {
+  if (!gameLoopActive) return;
   const direction = directions[event.key];
   if (!direction) return;
 
@@ -496,21 +555,68 @@ function checkWinCondition() {
   const onPortal =
     playerRow === playerPortal.row && playerCol === playerPortal.col;
   if (!onPortal) return;
-  stopEnemyMovement();
+  stopGameLoop();
   setTimeout(() => {
     alert(`You cleared the ${difficultyLabel} portal run!`);
     window.location.href = "index.html";
   }, 150);
 }
 
-startEnemyMovement();
+function tickTimer(deltaMs) {
+  if (timerExpired) return;
+  remainingTimeMs = Math.max(0, remainingTimeMs - deltaMs);
+
+  if (remainingTimeMs <= 0) {
+    remainingTimeMs = 0;
+    updateTimerDisplay(true);
+    handleTimeExpired();
+    return;
+  }
+
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay(force = false) {
+  if (!timerHud) return;
+  const formatted = formatTime(remainingTimeMs);
+  const msValue = Math.max(0, Math.floor(remainingTimeMs));
+  const signature = `${formatted}-${msValue}`;
+  if (!force && signature === lastDisplayedTimer) return;
+  lastDisplayedTimer = signature;
+  timerHud.innerHTML = `
+    <span class="timer-label">Time</span>
+    <span class="timer-primary">${formatted}</span>
+  `;
+}
+
+function formatTime(ms) {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(
+    2,
+    "0",
+  )}`;
+}
+
+function handleTimeExpired() {
+  if (timerExpired) return;
+  timerExpired = true;
+  stopGameLoop();
+  setTimeout(() => {
+    alert("Time's up! The portals sealed shut.");
+    window.location.href = "index.html";
+  }, 150);
+}
+
+startGameLoop();
 checkPlayerEnemyCollision();
 ensureBackgroundAudio();
 
 backButton?.addEventListener("click", (event) => {
   event.preventDefault();
   playClickSound();
-  stopEnemyMovement();
+  stopGameLoop();
   setTimeout(() => {
     window.location.href = "index.html";
   }, 120);
