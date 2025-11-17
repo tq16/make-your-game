@@ -1,0 +1,166 @@
+export const mapSets = {
+  easy: [
+    [
+      "#########",
+      "#..T..X.#",
+      "#...##..#",
+      "#.B..E..#",
+      "#..B.#..#",
+      "#..P...T#",
+      "#.......#",
+      "#########",
+    ],
+    [
+      "#########",
+      "#P..#..X#",
+      "#..B#...#",
+      "#..T..E.#",
+      "#...#...#",
+      "#T..#.B.#",
+      "#.......#",
+      "#########",
+    ],
+    [
+      "#########",
+      "#P..#..X#",
+      "#.B.#...#",
+      "#..#T#..#",
+      "#.#...#.#",
+      "#..T#B..#",
+      "#...E...#",
+      "#...#...#",
+      "#########",
+    ],
+  ],
+  normal: [
+    [
+      "###########",
+      "#P..#..T..#",
+      "#.B.#.##..#",
+      "#..T.B....#",
+      "#..#E.#.T.#",
+      "#..#..#...#",
+      "#..B..#X..#",
+      "###########",
+    ],
+    [
+      "###########",
+      "#P...#T...#",
+      "#.###.#.#.#",
+      "#..B..B..T#",
+      "#.#.#E#.#.#",
+      "#..T..#..X#",
+      "#..B..#...#",
+      "###########",
+    ],
+    [
+      "###########",
+      "#P.#..B..T#",
+      "#.###.#.#.#",
+      "#..B.T#...#",
+      "#.#.#E#.#X#",
+      "#..T..#..B#",
+      "#..#..#...#",
+      "###########",
+    ],
+  ],
+  hard: [
+    [
+      "#############",
+      "#P..#....T..#",
+      "#.#.#.##.#B.#",
+      "#.#...B..#..#",
+      "#..###T#.##.#",
+      "#T..#E#..#X.#",
+      "#.##.#.#.##.#",
+      "#..B...T.B..#",
+      "#############",
+    ],
+    [
+      "#############",
+      "#P..#T..#...#",
+      "#.#.#.#.#.#.#",
+      "#..B...B...T#",
+      "#.###.#.###.#",
+      "#..#E#.#..#X#",
+      "#T.B....B...#",
+      "#.#####.#.###",
+      "#....T..#...#",
+      "#############",
+    ],
+    [
+      "#############",
+      "#P..#...#..T#",
+      "#.#.B..#.#.##",
+      "#..T..B...#X#",
+      "#.#####.###.#",
+      "#..E...#...B#",
+      "#.###.#.###.#",
+      "#T...B...T..#",
+      "#############",
+    ],
+  ],
+};
+
+export function parseMapLayout(layoutRows) {
+  const data = {
+    baseLayout: [],
+    boxes: [],
+    targets: [],
+    playerStart: null,
+    playerPortal: null,
+    enemyStart: null,
+  };
+
+  layoutRows.forEach((row, rowIndex) => {
+    const normalized = row
+      .split("")
+      .map((char, colIndex) => {
+        switch (char) {
+          case "#":
+            return "#";
+          case "B":
+            data.boxes.push({ row: rowIndex, col: colIndex });
+            return ".";
+          case "T":
+            data.targets.push({ row: rowIndex, col: colIndex });
+            return ".";
+          case "P":
+            data.playerStart = { row: rowIndex, col: colIndex };
+            return ".";
+          case "X":
+            data.playerPortal = { row: rowIndex, col: colIndex };
+            return ".";
+          case "E":
+            if (!data.enemyStart) {
+              data.enemyStart = { row: rowIndex, col: colIndex };
+            }
+            return ".";
+          default:
+            return ".";
+        }
+      })
+      .join("");
+    data.baseLayout.push(normalized);
+  });
+
+  if (!data.playerStart) {
+    data.playerStart = data.playerPortal ?? findFirstWalkable(data.baseLayout);
+  }
+  if (!data.playerPortal) {
+    data.playerPortal = data.playerStart;
+  }
+
+  return data;
+}
+
+function findFirstWalkable(layout) {
+  for (let row = 0; row < layout.length; row += 1) {
+    for (let col = 0; col < layout[row].length; col += 1) {
+      if (layout[row][col] !== "#") {
+        return { row, col };
+      }
+    }
+  }
+  return { row: 1, col: 1 };
+}

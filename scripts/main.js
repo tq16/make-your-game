@@ -1,90 +1,27 @@
+import {
+  tileSize,
+  boxSize,
+  targetSize,
+  exitPortalSize,
+  defaultDifficulty,
+  difficultyTimeLimits,
+  initialLives,
+  damageCooldownMs,
+  enemyMoveIntervalMs,
+  movementVectors,
+} from "./constants.js";
+import { mapSets, parseMapLayout } from "./maps.js";
+import { posKey, pickRandom } from "./utils.js";
+import {
+  playClickSound,
+  ensureBackgroundAudio,
+  primeAudio,
+} from "./audio.js";
+import { setupHud } from "./hud.js";
+
 const game = document.getElementById("game");
 const gameScreen = document.getElementById("gameScreen");
 const backButton = document.getElementById("backButton");
-
-const tileSize = 80;
-const boxSize = 72;
-const targetSize = 56;
-const exitPortalSize = 68;
-
-const mapSets = {
-  easy: [
-    [
-      "#########",
-      "#..T..X.#",
-      "#...##..#",
-      "#.B..E..#",
-      "#..B.#..#",
-      "#..P...T#",
-      "#.......#",
-      "#########",
-    ],
-    [
-      "#########",
-      "#P..#..X#",
-      "#..B#...#",
-      "#..T..E.#",
-      "#...#...#",
-      "#T..#.B.#",
-      "#.......#",
-      "#########",
-    ],
-  ],
-  normal: [
-    [
-      "###########",
-      "#P..B...T.#",
-      "#....#....#",
-      "#..B...T..#",
-      "#....#....#",
-      "#..E...X..#",
-      "#..B...T..#",
-      "###########",
-    ],
-    [
-      "###########",
-      "#P..B..T..#",
-      "#..#...#..#",
-      "#..B..T...#",
-      "#..#...#..#",
-      "#..B..T.X.#",
-      "#..E......#",
-      "###########",
-    ],
-  ],
-  hard: [
-    [
-      "#############",
-      "#P......#..T#",
-      "#..#.B.#.#..#",
-      "#..B...T....#",
-      "#..#.#.#.#..#",
-      "#..T...B..X.#",
-      "#..#...#.#..#",
-      "#..E..T..B..#",
-      "#############",
-    ],
-    [
-      "#############",
-      "#P..B#...T..#",
-      "#..#.#.#.#..#",
-      "#..B...T....#",
-      "#..###.#.##.#",
-      "#..T...B..X.#",
-      "#..#.#.#.#..#",
-      "#..E..T..B..#",
-      "#############",
-    ],
-  ],
-};
-
-const difficultyTimeLimits = {
-  easy: 90,
-  normal: 75,
-  hard: 45,
-};
-
-const defaultDifficulty = "easy";
 const urlParams = new URLSearchParams(window.location.search);
 const requestedDifficulty =
   urlParams.get("difficulty")?.toLowerCase() ?? defaultDifficulty;
@@ -97,12 +34,11 @@ const mapLayout = parsedMap.baseLayout;
 const rows = mapLayout.length;
 const cols = mapLayout[0].length;
 const difficultyLabel =
-  activeDifficulty.charAt(10).toUpperCase() + activeDifficulty.slice(1);
+  activeDifficulty.charAt(0).toUpperCase() + activeDifficulty.slice(1);
 const levelTimeLimitSeconds =
   difficultyTimeLimits[activeDifficulty] ?? difficultyTimeLimits.easy;
 let remainingTimeMs = levelTimeLimitSeconds * 1000;
 let timerExpired = false;
-let lastDisplayedTimer = "";
 
 if (game) {
   game.style.width = `${cols * tileSize}px`;
@@ -116,47 +52,9 @@ if (gameScreen) {
   gameScreen.style.height = `${rows * tileSize}px`;
 }
 
-const initialLives = 3;
 let lives = initialLives;
 let canTakeDamage = true;
-const damageCooldownMs = 1000;
-const enemyMoveIntervalMs = 600;
-
-const movementVectors = [
-  { row: -1, col: 0 },
-  { row: 1, col: 0 },
-  { row: 0, col: -1 },
-  { row: 0, col: 1 },
-];
-
-const gameAudio = {
-  background: new Audio("./assets/sounds/bgSound.wav"),
-  clickSrc: "./assets/sounds/choose.wav",
-  clickVolume: 0.9,
-};
-gameAudio.background.loop = true;
-gameAudio.background.volume = 0.6;
-const uiClickAudio = new Audio(gameAudio.clickSrc);
-uiClickAudio.preload = "auto";
-uiClickAudio.volume = gameAudio.clickVolume;
-
-const livesHud =
-  document.getElementById("livesHud") ??
-  (() => {
-    const fallbackHud = document.createElement("div");
-    fallbackHud.id = "livesHud";
-    document.body.appendChild(fallbackHud);
-    return fallbackHud;
-  })();
-
-const timerHud =
-  document.getElementById("timerHud") ??
-  (() => {
-    const fallbackTimer = document.createElement("div");
-    fallbackTimer.id = "timerHud";
-    document.body.appendChild(fallbackTimer);
-    return fallbackTimer;
-  })();
+const hud = setupHud(initialLives);
 
 const boxes = new Map();
 const targetElements = new Map();
@@ -272,48 +170,13 @@ updateTargetVisuals();
 updatePlayerPortalState();
 updateTimerDisplay(true);
 
-function playClickSound() {
-  const click = uiClickAudio.cloneNode();
-  click.volume = gameAudio.clickVolume;
-  click.play().catch(() => {});
-}
-
-function ensureBackgroundAudio() {
-  if (gameAudio.background.paused) {
-    gameAudio.background.currentTime = 0;
-    gameAudio.background.play().catch(() => {});
-  }
-}
-
-function primeAudio() {
-  ensureBackgroundAudio();
-  uiClickAudio.muted = true;
-  uiClickAudio.play().then(() => {
-    uiClickAudio.pause();
-    uiClickAudio.currentTime = 0;
-    uiClickAudio.muted = false;
-  }).catch(() => {
-    uiClickAudio.muted = false;
-  });
-}
-
 document.addEventListener("click", primeAudio, { once: true });
 document.addEventListener("keydown", primeAudio, { once: true });
 document.addEventListener("pointerdown", primeAudio, { once: true });
 document.addEventListener("touchstart", primeAudio, { once: true });
 
 function renderLives() {
-  livesHud.innerHTML = "";
-  for (let i = 0; i < initialLives; i += 1) {
-    const heart = document.createElement("img");
-    heart.src = "./assets/images/heart.png";
-    heart.alt = "Heart";
-    heart.classList.add("heart");
-    if (i >= lives) {
-      heart.classList.add("lost");
-    }
-    livesHud.appendChild(heart);
-  }
+  hud.renderLives(lives);
 }
 
 function isBlocked(row, col) {
@@ -396,25 +259,134 @@ function checkPlayerEnemyCollision() {
   }
 }
 
-function moveEnemy() {
-  if (!enemy) return;
-  const shuffled = movementVectors.slice().sort(() => Math.random() - 0.5);
+function isEnemyDestinationBlocked(row, col) {
+  const outOfBounds =
+    row < 0 || row >= rows || col < 0 || col >= cols;
+  if (outOfBounds) return true;
+  if (mapLayout[row][col] === "#") return true;
+  if (boxes.has(posKey(row, col))) return true;
+  return false;
+}
 
-  for (const dir of shuffled) {
+function getValidEnemyMoves() {
+  const moves = [];
+  for (const dir of movementVectors) {
     const nextRow = enemyRow + dir.row;
     const nextCol = enemyCol + dir.col;
-    const outOfBounds =
-      nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols;
-    if (outOfBounds) continue;
-    if (mapLayout[nextRow][nextCol] === "#") continue;
-    if (boxes.has(posKey(nextRow, nextCol))) continue;
+    if (isEnemyDestinationBlocked(nextRow, nextCol)) continue;
+    moves.push({ row: nextRow, col: nextCol });
+  }
+  return moves;
+}
 
-    enemyRow = nextRow;
-    enemyCol = nextCol;
-    positionElement(enemy, enemyRow, enemyCol);
-    break;
+function moveEnemyTo(row, col) {
+  enemyRow = row;
+  enemyCol = col;
+  positionElement(enemy, enemyRow, enemyCol);
+}
+
+function manhattanDistance(rowA, colA, rowB, colB) {
+  return Math.abs(rowA - rowB) + Math.abs(colA - colB);
+}
+
+function findNextStepTowardPlayer(startRow, startCol) {
+  const startKey = posKey(startRow, startCol);
+  const targetRow = playerRow;
+  const targetCol = playerCol;
+  const targetKey = posKey(targetRow, targetCol);
+  if (startKey === targetKey) {
+    return null;
   }
 
+  const queue = [{ row: startRow, col: startCol }];
+  const visited = new Set([startKey]);
+  const parents = new Map();
+  let foundKey = null;
+
+  outerLoop: while (queue.length > 0) {
+    const current = queue.shift();
+    for (const dir of movementVectors) {
+      const nextRow = current.row + dir.row;
+      const nextCol = current.col + dir.col;
+      const key = posKey(nextRow, nextCol);
+      if (visited.has(key)) continue;
+      if (isEnemyDestinationBlocked(nextRow, nextCol)) continue;
+      visited.add(key);
+      parents.set(key, posKey(current.row, current.col));
+      if (key === targetKey) {
+        foundKey = key;
+        break outerLoop;
+      }
+      queue.push({ row: nextRow, col: nextCol });
+    }
+  }
+
+  if (!foundKey) {
+    return null;
+  }
+
+  let stepKey = foundKey;
+  let parentKey = parents.get(stepKey);
+  while (parentKey && parentKey !== startKey) {
+    stepKey = parentKey;
+    parentKey = parents.get(stepKey);
+  }
+
+  const [row, col] = stepKey.split(",").map(Number);
+  return { row, col };
+}
+
+function moveEnemyRandom() {
+  const moves = getValidEnemyMoves();
+  if (moves.length === 0) return false;
+  const choice = moves[Math.floor(Math.random() * moves.length)];
+  moveEnemyTo(choice.row, choice.col);
+  return true;
+}
+
+function moveEnemyChasing() {
+  const moves = getValidEnemyMoves();
+  if (moves.length === 0) return false;
+  moves.sort(
+    (a, b) =>
+      manhattanDistance(a.row, a.col, playerRow, playerCol) -
+      manhattanDistance(b.row, b.col, playerRow, playerCol),
+  );
+  const bestDistance = manhattanDistance(
+    moves[0].row,
+    moves[0].col,
+    playerRow,
+    playerCol,
+  );
+  const bestMoves = moves.filter(
+    (move) =>
+      manhattanDistance(move.row, move.col, playerRow, playerCol) ===
+      bestDistance,
+  );
+  const choice = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+  moveEnemyTo(choice.row, choice.col);
+  return true;
+}
+
+function moveEnemyPathfinding() {
+  const nextStep = findNextStepTowardPlayer(enemyRow, enemyCol);
+  if (nextStep) {
+    moveEnemyTo(nextStep.row, nextStep.col);
+    return true;
+  }
+  return moveEnemyChasing() || moveEnemyRandom();
+}
+
+const enemyStrategies = {
+  easy: moveEnemyRandom,
+  normal: moveEnemyChasing,
+  hard: moveEnemyPathfinding,
+};
+
+function moveEnemy() {
+  if (!enemy) return;
+  const strategy = enemyStrategies[activeDifficulty] ?? moveEnemyRandom;
+  strategy();
   checkPlayerEnemyCollision();
 }
 
@@ -577,26 +549,7 @@ function tickTimer(deltaMs) {
 }
 
 function updateTimerDisplay(force = false) {
-  if (!timerHud) return;
-  const formatted = formatTime(remainingTimeMs);
-  const msValue = Math.max(0, Math.floor(remainingTimeMs));
-  const signature = `${formatted}-${msValue}`;
-  if (!force && signature === lastDisplayedTimer) return;
-  lastDisplayedTimer = signature;
-  timerHud.innerHTML = `
-    <span class="timer-label">Time</span>
-    <span class="timer-primary">${formatted}</span>
-  `;
-}
-
-function formatTime(ms) {
-  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(
-    2,
-    "0",
-  )}`;
+  hud.renderTimer(remainingTimeMs, force);
 }
 
 function handleTimeExpired() {
@@ -621,78 +574,3 @@ backButton?.addEventListener("click", (event) => {
     window.location.href = "index.html";
   }, 120);
 });
-
-function posKey(row, col) {
-  return `${row},${col}`;
-}
-
-function pickRandom(list) {
-  if (!Array.isArray(list) || list.length === 0) {
-    throw new Error("No maps available for the selected difficulty.");
-  }
-  const index = Math.floor(Math.random() * list.length);
-  return list[index];
-}
-
-function parseMapLayout(layoutRows) {
-  const data = {
-    baseLayout: [],
-    boxes: [],
-    targets: [],
-    playerStart: null,
-    playerPortal: null,
-    enemyStart: null,
-  };
-
-  layoutRows.forEach((row, rowIndex) => {
-    const normalized = row
-      .split("")
-      .map((char, colIndex) => {
-        switch (char) {
-          case "#":
-            return "#";
-          case "B":
-            data.boxes.push({ row: rowIndex, col: colIndex });
-            return ".";
-          case "T":
-            data.targets.push({ row: rowIndex, col: colIndex });
-            return ".";
-          case "P":
-            data.playerStart = { row: rowIndex, col: colIndex };
-            return ".";
-          case "X":
-            data.playerPortal = { row: rowIndex, col: colIndex };
-            return ".";
-          case "E":
-            if (!data.enemyStart) {
-              data.enemyStart = { row: rowIndex, col: colIndex };
-            }
-            return ".";
-          default:
-            return ".";
-        }
-      })
-      .join("");
-    data.baseLayout.push(normalized);
-  });
-
-  if (!data.playerStart) {
-    data.playerStart = data.playerPortal ?? findFirstWalkable(data.baseLayout);
-  }
-  if (!data.playerPortal) {
-    data.playerPortal = data.playerStart;
-  }
-
-  return data;
-}
-
-function findFirstWalkable(layout) {
-  for (let row = 0; row < layout.length; row += 1) {
-    for (let col = 0; col < layout[row].length; col += 1) {
-      if (layout[row][col] !== "#") {
-        return { row, col };
-      }
-    }
-  }
-  return { row: 1, col: 1 };
-}
