@@ -9,17 +9,21 @@ import {
   damageCooldownMs,
   enemyMoveIntervalMs,
   movementVectors,
-} from "./constants.js";
-import { mapSets, parseMapLayout } from "./maps.js";
-import { posKey, pickRandom } from "./utils.js";
-import { playClickSound, ensureBackgroundAudio, primeAudio } from "./audio.js";
-import { setupInput } from "./input.js";
-import { initRenderer } from "./renderer.js";
-import { setupHud } from "./hud.js";
-import { createEnemyController } from "./enemy.js";
-import { createGameLoop } from "./loop.js";
-import { createTimer } from "./timer.js";
-import { createGameController } from "./gameController.js";
+  mapSets,
+  parseMapLayout,
+  posKey,
+  pickRandom,
+  playClickSound,
+  ensureBackgroundAudio,
+  primeAudio,
+  setupInput,
+  initRenderer,
+  setupHud,
+  createEnemyController,
+  createGameLoop,
+  createTimer,
+  createGameController,
+} from "./game.bundle.js";
 
 const game = document.getElementById("game");
 const gameScreen = document.getElementById("gameScreen");
