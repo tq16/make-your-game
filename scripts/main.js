@@ -12,12 +12,14 @@ import {
 } from "./constants.js";
 import { mapSets, parseMapLayout } from "./maps.js";
 import { posKey, pickRandom } from "./utils.js";
-import {
-  playClickSound,
-  ensureBackgroundAudio,
-  primeAudio,
-} from "./audio.js";
+import { playClickSound, ensureBackgroundAudio, primeAudio } from "./audio.js";
+import { setupInput } from "./input.js";
+import { initRenderer } from "./renderer.js";
 import { setupHud } from "./hud.js";
+import { createEnemyController } from "./enemy.js";
+import { createGameLoop } from "./loop.js";
+import { createTimer } from "./timer.js";
+import { createGameController } from "./gameController.js";
 
 const game = document.getElementById("game");
 const gameScreen = document.getElementById("gameScreen");
@@ -37,8 +39,6 @@ const difficultyLabel =
   activeDifficulty.charAt(0).toUpperCase() + activeDifficulty.slice(1);
 const levelTimeLimitSeconds =
   difficultyTimeLimits[activeDifficulty] ?? difficultyTimeLimits.easy;
-let remainingTimeMs = levelTimeLimitSeconds * 1000;
-let timerExpired = false;
 
 if (game) {
   game.style.width = `${cols * tileSize}px`;
@@ -56,102 +56,81 @@ let lives = initialLives;
 let canTakeDamage = true;
 const hud = setupHud(initialLives);
 
-const boxes = new Map();
-const targetElements = new Map();
-const targetKeys = new Set(
-  parsedMap.targets.map(({ row, col }) => posKey(row, col)),
-);
+// renderer will create and expose these collections/elements
+let boxes = new Map();
+let targetElements = new Map();
+let targetKeys = new Set();
 
-let enemyRow = parsedMap.enemyStart?.row ?? null;
-let enemyCol = parsedMap.enemyStart?.col ?? null;
 let enemy = null;
+let enemyController = null;
 let animationFrameId = null;
-let lastEnemyMoveTime = 0;
-let lastFrameTime = 0;
 let gameLoopActive = false;
 let playerPortalElement = null;
 let playerPortal = parsedMap.playerPortal;
 
-mapLayout.forEach((row, rowIndex) => {
-  [...row].forEach((cell, colIndex) => {
-    const tile = document.createElement("div");
-    tile.classList.add("tile");
-    tile.dataset.row = rowIndex;
-    tile.dataset.col = colIndex;
-    const isWall = cell === "#";
-    tile.classList.add(isWall ? "wall" : "floor");
-    game.appendChild(tile);
-  });
-});
-
-parsedMap.targets.forEach(({ row, col }) => {
-  const key = posKey(row, col);
-  const portal = document.createElement("div");
-  portal.classList.add("portal-target");
-  portal.style.width = `${targetSize}px`;
-  portal.style.height = `${targetSize}px`;
-  positionElement(portal, row, col, targetSize);
-  targetElements.set(key, portal);
-  game.appendChild(portal);
-});
-
-if (!playerPortal) {
-  playerPortal = parsedMap.playerStart;
-}
-
-if (playerPortal) {
-  playerPortalElement = document.createElement("div");
-  playerPortalElement.classList.add("player-portal");
-  playerPortalElement.style.width = `${exitPortalSize}px`;
-  playerPortalElement.style.height = `${exitPortalSize}px`;
-  positionElement(
-    playerPortalElement,
-    playerPortal.row,
-    playerPortal.col,
-    exitPortalSize,
-  );
-  game.appendChild(playerPortalElement);
-}
-
-parsedMap.boxes.forEach(({ row, col }) => {
-  const box = document.createElement("img");
-  box.src = "./assets/images/portal1.png";
-  box.classList.add("box");
-  box.style.width = `${boxSize}px`;
-  box.style.height = `${boxSize}px`;
-  box.draggable = false;
-  positionElement(box, row, col, boxSize);
-  boxes.set(posKey(row, col), box);
-  game.appendChild(box);
-});
-
-if (enemyRow !== null && enemyCol !== null) {
-  enemy = document.createElement("img");
-  enemy.src = "./assets/images/enemy.png";
-  enemy.id = "enemy";
-  enemy.classList.add("enemy");
-  enemy.style.position = "absolute";
-  enemy.style.width = `${tileSize}px`;
-  enemy.style.height = `${tileSize}px`;
-  enemy.style.pointerEvents = "none";
-  enemy.style.zIndex = "1";
-  game.appendChild(enemy);
-  positionElement(enemy, enemyRow, enemyCol);
-}
-
-const player = document.createElement("img");
-player.src = "./assets/images/player.png";
-player.id = "player";
-player.style.position = "absolute";
-player.style.width = `${tileSize}px`;
-player.style.height = `${tileSize}px`;
-player.style.pointerEvents = "none";
-player.style.zIndex = "2";
-player.draggable = false;
-game.appendChild(player);
+// Initialize rendering (tiles, boxes, targets, player, enemy)
+const renderer = initRenderer(game, parsedMap);
+boxes = renderer.boxes;
+targetElements = renderer.targetElements;
+targetKeys = renderer.targetKeys;
+const player = renderer.player;
+enemy = renderer.enemy;
+playerPortalElement = renderer.playerPortalElement;
 
 let playerRow = parsedMap.playerStart.row;
 let playerCol = parsedMap.playerStart.col;
+
+// Create timer and game controller (handles lives/win/restart)
+const timer = createTimer(levelTimeLimitSeconds, hud);
+// Create the main loop first so it can be passed into the game controller.
+// The loop callback references `enemyController` which we declare above
+// and will assign after we create the game controller (circular wiring).
+const loop = createGameLoop({
+  onTick: (timestamp, delta) => {
+    if (enemyController) enemyController.handleEnemyStep(timestamp);
+    timer.tick(delta);
+  },
+});
+
+const gameController = createGameController({
+  parsedMap,
+  mapLayout,
+  movementVectors,
+  boxes,
+  targetKeys,
+  renderer,
+  hud,
+  loop, // pass the real loop instance so controller can stop/start it
+  timer,
+  initialLives,
+  damageCooldownMs,
+  getPlayerPos: () => ({ row: playerRow, col: playerCol }),
+  setPlayerPos: (r, c) => {
+    playerRow = r;
+    playerCol = c;
+    updatePlayerPosition();
+  },
+  updateTargetVisuals,
+  updatePlayerPortalState,
+  onWin: () => {
+    gameLoopActive = false;
+  },
+});
+
+// Create enemy controller (encapsulates enemy state & movement)
+enemyController = createEnemyController({
+  enemyElement: renderer.enemy,
+  enemyStart: parsedMap.enemyStart,
+  mapLayout,
+  movementVectors,
+  positionElement,
+  boxesHasKey: (key) => boxes.has(key),
+  getPlayerPos: () => ({ row: playerRow, col: playerCol }),
+  onPlayerHit: gameController.handlePlayerHit,
+  enemyMoveIntervalMs,
+  getActiveDifficulty: () => activeDifficulty,
+});
+gameController.setEnemyController(enemyController);
 
 function positionElement(element, row, col, size = tileSize) {
   const offset = (tileSize - size) / 2;
@@ -168,7 +147,7 @@ updatePlayerPosition();
 renderLives();
 updateTargetVisuals();
 updatePlayerPortalState();
-updateTimerDisplay(true);
+timer.render(true);
 
 document.addEventListener("click", primeAudio, { once: true });
 document.addEventListener("keydown", primeAudio, { once: true });
@@ -180,279 +159,20 @@ function renderLives() {
 }
 
 function isBlocked(row, col) {
-  const outOfBounds =
-    row < 0 || row >= rows || col < 0 || col >= cols;
+  const outOfBounds = row < 0 || row >= rows || col < 0 || col >= cols;
   if (outOfBounds) return true;
   if (mapLayout[row][col] === "#") return true;
   if (boxes.has(posKey(row, col))) return true;
-  if (enemyRow === row && enemyCol === col) return true;
+  const enemyPos = enemyController?.getPosition?.() ?? { row: null, col: null };
+  if (enemyPos.row === row && enemyPos.col === col) return true;
   return false;
 }
 
-function findRespawnLocation() {
-  const start = { row: parsedMap.playerStart.row, col: parsedMap.playerStart.col };
-  if (!isBlocked(start.row, start.col)) {
-    return start;
-  }
+// Player hit, respawn and lives are handled by gameController
 
-  const queue = [start];
-  const visited = new Set([posKey(start.row, start.col)]);
-
-  while (queue.length > 0) {
-    const current = queue.shift();
-    for (const dir of movementVectors) {
-      const nextRow = current.row + dir.row;
-      const nextCol = current.col + dir.col;
-      const key = posKey(nextRow, nextCol);
-      if (visited.has(key)) continue;
-      visited.add(key);
-
-      if (!isBlocked(nextRow, nextCol)) {
-        return { row: nextRow, col: nextCol };
-      }
-
-      const outOfBounds =
-        nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols;
-      if (outOfBounds) continue;
-      if (mapLayout[nextRow][nextCol] === "#") continue;
-
-      queue.push({ row: nextRow, col: nextCol });
-    }
-  }
-
-  return start;
-}
-
-function resetPlayerPosition() {
-  const respawn = findRespawnLocation();
-  playerRow = respawn.row;
-  playerCol = respawn.col;
-  updatePlayerPosition();
-}
-
-function handlePlayerHit() {
-  if (!canTakeDamage) return;
-  canTakeDamage = false;
-  lives = Math.max(0, lives - 1);
-  renderLives();
-
-  if (lives <= 0) {
-    stopGameLoop();
-    setTimeout(() => {
-      alert("You lost all your lives! Returning to the main menu.");
-      window.location.href = "index.html";
-    }, 150);
-    return;
-  }
-
-  resetPlayerPosition();
-
-  setTimeout(() => {
-    canTakeDamage = true;
-  }, damageCooldownMs);
-}
-
-function checkPlayerEnemyCollision() {
-  if (!enemy) return;
-  if (playerRow === enemyRow && playerCol === enemyCol) {
-    handlePlayerHit();
-  }
-}
-
-function isEnemyDestinationBlocked(row, col) {
-  const outOfBounds =
-    row < 0 || row >= rows || col < 0 || col >= cols;
-  if (outOfBounds) return true;
-  if (mapLayout[row][col] === "#") return true;
-  if (boxes.has(posKey(row, col))) return true;
-  return false;
-}
-
-function getValidEnemyMoves() {
-  const moves = [];
-  for (const dir of movementVectors) {
-    const nextRow = enemyRow + dir.row;
-    const nextCol = enemyCol + dir.col;
-    if (isEnemyDestinationBlocked(nextRow, nextCol)) continue;
-    moves.push({ row: nextRow, col: nextCol });
-  }
-  return moves;
-}
-
-function moveEnemyTo(row, col) {
-  enemyRow = row;
-  enemyCol = col;
-  positionElement(enemy, enemyRow, enemyCol);
-}
-
-function manhattanDistance(rowA, colA, rowB, colB) {
-  return Math.abs(rowA - rowB) + Math.abs(colA - colB);
-}
-
-function findNextStepTowardPlayer(startRow, startCol) {
-  const startKey = posKey(startRow, startCol);
-  const targetRow = playerRow;
-  const targetCol = playerCol;
-  const targetKey = posKey(targetRow, targetCol);
-  if (startKey === targetKey) {
-    return null;
-  }
-
-  const queue = [{ row: startRow, col: startCol }];
-  const visited = new Set([startKey]);
-  const parents = new Map();
-  let foundKey = null;
-
-  outerLoop: while (queue.length > 0) {
-    const current = queue.shift();
-    for (const dir of movementVectors) {
-      const nextRow = current.row + dir.row;
-      const nextCol = current.col + dir.col;
-      const key = posKey(nextRow, nextCol);
-      if (visited.has(key)) continue;
-      if (isEnemyDestinationBlocked(nextRow, nextCol)) continue;
-      visited.add(key);
-      parents.set(key, posKey(current.row, current.col));
-      if (key === targetKey) {
-        foundKey = key;
-        break outerLoop;
-      }
-      queue.push({ row: nextRow, col: nextCol });
-    }
-  }
-
-  if (!foundKey) {
-    return null;
-  }
-
-  let stepKey = foundKey;
-  let parentKey = parents.get(stepKey);
-  while (parentKey && parentKey !== startKey) {
-    stepKey = parentKey;
-    parentKey = parents.get(stepKey);
-  }
-
-  const [row, col] = stepKey.split(",").map(Number);
-  return { row, col };
-}
-
-function moveEnemyRandom() {
-  const moves = getValidEnemyMoves();
-  if (moves.length === 0) return false;
-  const choice = moves[Math.floor(Math.random() * moves.length)];
-  moveEnemyTo(choice.row, choice.col);
-  return true;
-}
-
-function moveEnemyChasing() {
-  const moves = getValidEnemyMoves();
-  if (moves.length === 0) return false;
-  moves.sort(
-    (a, b) =>
-      manhattanDistance(a.row, a.col, playerRow, playerCol) -
-      manhattanDistance(b.row, b.col, playerRow, playerCol),
-  );
-  const bestDistance = manhattanDistance(
-    moves[0].row,
-    moves[0].col,
-    playerRow,
-    playerCol,
-  );
-  const bestMoves = moves.filter(
-    (move) =>
-      manhattanDistance(move.row, move.col, playerRow, playerCol) ===
-      bestDistance,
-  );
-  const choice = bestMoves[Math.floor(Math.random() * bestMoves.length)];
-  moveEnemyTo(choice.row, choice.col);
-  return true;
-}
-
-function moveEnemyPathfinding() {
-  const nextStep = findNextStepTowardPlayer(enemyRow, enemyCol);
-  if (nextStep) {
-    moveEnemyTo(nextStep.row, nextStep.col);
-    return true;
-  }
-  return moveEnemyChasing() || moveEnemyRandom();
-}
-
-const enemyStrategies = {
-  easy: moveEnemyRandom,
-  normal: moveEnemyChasing,
-  hard: moveEnemyPathfinding,
-};
-
-function moveEnemy() {
-  if (!enemy) return;
-  const strategy = enemyStrategies[activeDifficulty] ?? moveEnemyRandom;
-  strategy();
-  checkPlayerEnemyCollision();
-}
-
-function handleEnemyStep(timestamp) {
-  if (!enemy) return;
-  if (!lastEnemyMoveTime) {
-    lastEnemyMoveTime = timestamp;
-  }
-  if (timestamp - lastEnemyMoveTime >= enemyMoveIntervalMs) {
-    moveEnemy();
-    lastEnemyMoveTime = timestamp;
-  }
-}
-
-function startGameLoop() {
-  if (gameLoopActive) return;
-  gameLoopActive = true;
-  const loop = (timestamp) => {
-    if (!gameLoopActive) return;
-
-    if (!lastFrameTime) {
-      lastFrameTime = timestamp;
-    }
-
-    handleEnemyStep(timestamp);
-
-    const delta = timestamp - lastFrameTime;
-    lastFrameTime = timestamp;
-    tickTimer(delta);
-
-    if (!gameLoopActive) return;
-    animationFrameId = requestAnimationFrame(loop);
-  };
-  animationFrameId = requestAnimationFrame(loop);
-}
-
-function stopGameLoop() {
+// Movement handler used by the centralized input module.
+function handleMove(direction) {
   if (!gameLoopActive) return;
-  gameLoopActive = false;
-  if (animationFrameId) {
-    cancelAnimationFrame(animationFrameId);
-    animationFrameId = null;
-  }
-  lastEnemyMoveTime = 0;
-  lastFrameTime = 0;
-}
-
-const directions = {
-  ArrowUp: { row: -1, col: 0 },
-  ArrowDown: { row: 1, col: 0 },
-  ArrowLeft: { row: 0, col: -1 },
-  ArrowRight: { row: 0, col: 1 },
-  w: { row: -1, col: 0 },
-  s: { row: 1, col: 0 },
-  a: { row: 0, col: -1 },
-  d: { row: 0, col: 1 },
-  W: { row: -1, col: 0 },
-  S: { row: 1, col: 0 },
-  A: { row: 0, col: -1 },
-  D: { row: 0, col: 1 },
-};
-
-document.addEventListener("keydown", (event) => {
-  if (!gameLoopActive) return;
-  const direction = directions[event.key];
-  if (!direction) return;
 
   const nextRow = playerRow + direction.row;
   const nextCol = playerCol + direction.col;
@@ -476,11 +196,19 @@ document.addEventListener("keydown", (event) => {
       boxTargetCol >= cols;
     if (boxOutOfBounds) return;
     if (mapLayout[boxTargetRow][boxTargetCol] === "#") return;
-    if (enemyRow === boxTargetRow && enemyCol === boxTargetCol) return;
+    const enemyPos = enemyController?.getPosition?.() ?? {
+      row: null,
+      col: null,
+    };
+    if (enemyPos.row === boxTargetRow && enemyPos.col === boxTargetCol) return;
 
     const targetKey = posKey(boxTargetRow, boxTargetCol);
     if (boxes.has(targetKey)) return;
-    if (enemyRow === nextRow && enemyCol === nextCol) return;
+    const enemyPos2 = enemyController?.getPosition?.() ?? {
+      row: null,
+      col: null,
+    };
+    if (enemyPos2.row === nextRow && enemyPos2.col === nextCol) return;
 
     boxes.delete(boxKey);
     boxes.set(targetKey, box);
@@ -490,21 +218,13 @@ document.addEventListener("keydown", (event) => {
   playerRow = nextRow;
   playerCol = nextCol;
   updatePlayerPosition();
-  checkPlayerEnemyCollision();
+  // player-enemy collisions are handled inside the enemy controller
   updateTargetVisuals();
   updatePlayerPortalState();
-  checkWinCondition();
-});
-
-function areBoxesDelivered() {
-  if (targetKeys.size === 0) {
-    return boxes.size === 0;
-  }
-  for (const key of targetKeys) {
-    if (!boxes.has(key)) return false;
-  }
-  return true;
+  gameController.checkWinCondition();
 }
+
+// Box delivery checks handled by gameController when needed
 
 function updateTargetVisuals() {
   targetElements.forEach((element, key) => {
@@ -518,59 +238,51 @@ function updateTargetVisuals() {
 
 function updatePlayerPortalState() {
   if (!playerPortalElement) return;
-  playerPortalElement.classList.toggle("active", areBoxesDelivered());
+  playerPortalElement.classList.toggle(
+    "active",
+    gameController.areBoxesDelivered()
+  );
 }
 
-function checkWinCondition() {
-  if (!playerPortal) return;
-  if (!areBoxesDelivered()) return;
-  const onPortal =
-    playerRow === playerPortal.row && playerCol === playerPortal.col;
-  if (!onPortal) return;
-  stopGameLoop();
-  setTimeout(() => {
-    alert(`You cleared the ${difficultyLabel} portal run!`);
-    window.location.href = "index.html";
-  }, 150);
-}
+// Win checking handled by gameController
 
-function tickTimer(deltaMs) {
-  if (timerExpired) return;
-  remainingTimeMs = Math.max(0, remainingTimeMs - deltaMs);
+// Timer is handled by timer.js
 
-  if (remainingTimeMs <= 0) {
-    remainingTimeMs = 0;
-    updateTimerDisplay(true);
-    handleTimeExpired();
-    return;
-  }
+// Restart the current map in-place without selecting a new random map.
+// Restart handled by gameController.restartGameSameMap
 
-  updateTimerDisplay();
-}
-
-function updateTimerDisplay(force = false) {
-  hud.renderTimer(remainingTimeMs, force);
-}
-
-function handleTimeExpired() {
-  if (timerExpired) return;
-  timerExpired = true;
-  stopGameLoop();
+// wire timer expiry to stop loop and navigate back
+timer.setOnExpire(() => {
+  loop.stop();
+  gameLoopActive = false;
   setTimeout(() => {
     alert("Time's up! The portals sealed shut.");
     window.location.href = "index.html";
   }, 150);
-}
+});
 
-startGameLoop();
-checkPlayerEnemyCollision();
+loop.start();
+gameLoopActive = true;
 ensureBackgroundAudio();
 
 backButton?.addEventListener("click", (event) => {
   event.preventDefault();
   playClickSound();
-  stopGameLoop();
+  loop.stop();
+  gameLoopActive = false;
   setTimeout(() => {
     window.location.href = "index.html";
   }, 120);
+});
+
+// Restart the game when the player presses 'R' or 'r'.
+// Attach centralized input handlers (movement + restart)
+setupInput({
+  onMove: handleMove,
+  onRestart: () => {
+    playClickSound();
+    setTimeout(() => {
+      gameController.restartGameSameMap();
+    }, 120);
+  },
 });
