@@ -17,6 +17,7 @@ export function createGameController({
   updateTargetVisuals,
   updatePlayerPortalState,
   onWin,
+  onLose,
 }) {
   let lives = initialLives;
   let canTakeDamage = true;
@@ -85,11 +86,8 @@ export function createGameController({
 
     if (lives <= 0) {
       loop.stop();
-      // let the caller handle navigation UI; main can attach that if needed
-      setTimeout(() => {
-        alert("You lost all your lives! Returning to the main menu.");
-        window.location.href = "index.html";
-      }, 150);
+      // notify host (main) so it can show UI for game over
+      if (typeof onLose === "function") onLose();
       return;
     }
 
@@ -115,14 +113,9 @@ export function createGameController({
       playerPos.col === parsedMap.playerPortal.col;
     if (!onPortal) return;
     loop.stop();
-    // notify host (main) so it can disable input / update any UI state
+    // notify host (main) so it can show UI for victory
     if (typeof onWin === "function") onWin();
-    setTimeout(() => {
-      alert(
-        `You cleared the ${parsedMap.difficultyLabel ?? "portal"} portal run!`
-      );
-      window.location.href = "index.html";
-    }, 150);
+    // caller will decide how to present the win and navigate
   }
 
   let enemyController = null;

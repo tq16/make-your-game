@@ -264,7 +264,12 @@ button:hover {
   left: 0;
   top: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(147, 197, 253, 0.9) 0%, rgba(14, 165, 233, 0.2) 65%, transparent 100%);
+  background: radial-gradient(
+    circle,
+    rgba(147, 197, 253, 0.9) 0%,
+    rgba(14, 165, 233, 0.2) 65%,
+    transparent 100%
+  );
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
   pointer-events: none;
   z-index: 0;
@@ -282,7 +287,12 @@ button:hover {
   left: 0;
   top: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(248, 113, 113, 0.85) 0%, rgba(126, 34, 206, 0.35) 70%, transparent 100%);
+  background: radial-gradient(
+    circle,
+    rgba(248, 113, 113, 0.85) 0%,
+    rgba(126, 34, 206, 0.35) 70%,
+    transparent 100%
+  );
   pointer-events: none;
   opacity: 0.65;
   box-shadow: 0 0 14px rgba(236, 72, 153, 0.6);
@@ -326,8 +336,13 @@ button:hover {
 
 /* Glow effect for portals */
 @keyframes portal-glow {
-  0%, 100% { filter: drop-shadow(0 0 5px cyan); }
-  50% { filter: drop-shadow(0 0 20px cyan); }
+  0%,
+  100% {
+    filter: drop-shadow(0 0 5px cyan);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px cyan);
+  }
 }
 
 /* ===== HUD ===== */
@@ -336,4 +351,60 @@ button:hover {
   top: 10px;
   left: 10px;
   font-size: 18px;
+}
+
+/* ===== Overlay (Pause / End modal) ===== */
+#gameOverlay.game-overlay {
+  position: fixed;
+  inset: 0; /* top:0; right:0; bottom:0; left:0; */
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease, visibility 160ms ease;
+}
+
+#gameOverlay.game-overlay.visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+.overlay-panel {
+  min-width: 280px;
+  max-width: 520px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #111;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+#overlayTitle {
+  margin: 0 0 8px 0;
+  font-size: 1.4rem;
+}
+
+#overlayMessage {
+  margin: 0 0 16px 0;
+  color: #d1d5db;
+}
+
+.overlay-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* Small responsive tweak */
+@media (max-width: 420px) {
+  .overlay-panel {
+    width: calc(100% - 32px);
+  }
+  .overlay-buttons {
+    flex-direction: column;
+  }
 }

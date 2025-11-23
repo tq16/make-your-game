@@ -23,6 +23,9 @@ export function setupInput({ onMove, onRestart }) {
   };
 
   function keydownHandler(event) {
+    // DEBUG: log key events to help diagnose input issues
+    // Remove or guard this in production if noisy.
+    console.debug("input.keydown:", event.key);
     const direction = directions[event.key];
     if (direction && typeof onMove === "function") {
       onMove(direction);

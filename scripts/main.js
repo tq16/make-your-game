@@ -24,10 +24,10 @@ import {
   createTimer,
   createGameController,
 } from "./game.bundle.js";
+import { createOverlay } from "./overlay.js";
 
 const game = document.getElementById("game");
 const gameScreen = document.getElementById("gameScreen");
-const backButton = document.getElementById("backButton");
 const urlParams = new URLSearchParams(window.location.search);
 const requestedDifficulty =
   urlParams.get("difficulty")?.toLowerCase() ?? defaultDifficulty;
@@ -84,6 +84,8 @@ playerPortalElement = renderer.playerPortalElement;
 let playerRow = parsedMap.playerStart.row;
 let playerCol = parsedMap.playerStart.col;
 
+const overlay = createOverlay();
+
 // Create timer and game controller (handles lives/win/restart)
 const timer = createTimer(levelTimeLimitSeconds, hud);
 // Create the main loop first so it can be passed into the game controller.
@@ -118,6 +120,45 @@ const gameController = createGameController({
   updatePlayerPortalState,
   onWin: () => {
     gameLoopActive = false;
+    overlay.show({
+      t: "You Win!",
+      m: `You cleared the ${difficultyLabel} portal run!`,
+      mMode: "end",
+    });
+  },
+  onLose: () => {
+    gameLoopActive = false;
+    overlay.show({
+      t: "You Lost",
+      m: "You lost all your lives.",
+      mMode: "end",
+    });
+  },
+});
+
+// Now that gameController and loop exist, wire overlay button handlers to real actions.
+overlay.setHandlers({
+  onRestart: () => {
+    playClickSound();
+    overlay.hide();
+    setTimeout(() => {
+      gameController.restartGameSameMap();
+      // Ensure main's input gating is re-enabled after restart
+      gameLoopActive = true;
+    }, 120);
+  },
+  onHome: () => {
+    playClickSound();
+    overlay.hide();
+    loop.stop();
+    gameLoopActive = false;
+    setTimeout(() => (window.location.href = "index.html"), 120);
+  },
+  onResume: () => {
+    playClickSound();
+    overlay.hide();
+    loop.start();
+    gameLoopActive = true;
   },
 });
 
@@ -222,6 +263,29 @@ function handleMove(direction) {
   playerRow = nextRow;
   playerCol = nextCol;
   updatePlayerPosition();
+  // Check immediate collision: if player moves into enemy's tile, count a hit
+  try {
+    const enemyPosNow = enemyController?.getPosition?.() ?? {
+      row: null,
+      col: null,
+    };
+    if (enemyPosNow.row === playerRow && enemyPosNow.col === playerCol) {
+      console.debug(
+        "collision: player moved into enemy at",
+        playerRow,
+        playerCol
+      );
+      // delegate to gameController handler (will decrement lives, respawn or end)
+      if (
+        gameController &&
+        typeof gameController.handlePlayerHit === "function"
+      ) {
+        gameController.handlePlayerHit();
+      }
+    }
+  } catch (e) {
+    console.warn("collision check failed:", e);
+  }
   // player-enemy collisions are handled inside the enemy controller
   updateTargetVisuals();
   updatePlayerPortalState();
@@ -259,9 +323,13 @@ function updatePlayerPortalState() {
 timer.setOnExpire(() => {
   loop.stop();
   gameLoopActive = false;
+  // show end overlay for time expiry
   setTimeout(() => {
-    alert("Time's up! The portals sealed shut.");
-    window.location.href = "index.html";
+    overlay.show({
+      t: "Time's up!",
+      m: "The portals sealed shut.",
+      mMode: "end",
+    });
   }, 150);
 });
 
@@ -269,24 +337,37 @@ loop.start();
 gameLoopActive = true;
 ensureBackgroundAudio();
 
-backButton?.addEventListener("click", (event) => {
-  event.preventDefault();
-  playClickSound();
-  loop.stop();
-  gameLoopActive = false;
-  setTimeout(() => {
-    window.location.href = "index.html";
-  }, 120);
-});
-
 // Restart the game when the player presses 'R' or 'r'.
 // Attach centralized input handlers (movement + restart)
 setupInput({
   onMove: handleMove,
   onRestart: () => {
+    // Ignore restart keys while overlay is visible
+    if (overlay && overlay.isVisible && overlay.isVisible()) return;
     playClickSound();
     setTimeout(() => {
       gameController.restartGameSameMap();
     }, 120);
   },
+});
+
+// Toggle pause overlay with Escape key. When paused we stop the loop and
+// block movement (gameLoopActive controls that). When resumed we restart.
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" || ev.key === "Esc") {
+    if (overlay.isVisible()) {
+      if (overlay.getMode() === "pause") {
+        overlay.hide();
+        loop.start();
+        gameLoopActive = true;
+      }
+      // if overlay is 'end' mode, do nothing on Escape
+    } else {
+      // only allow pausing while the loop is active
+      if (!gameLoopActive) return;
+      loop.stop();
+      gameLoopActive = false;
+      overlay.show({ t: "Paused", m: "Game paused.", mMode: "pause" });
+    }
+  }
 });

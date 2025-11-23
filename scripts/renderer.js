@@ -2,12 +2,57 @@ import { tileSize, boxSize, targetSize, exitPortalSize } from "./constants.js";
 import { posKey } from "./utils.js";
 
 // Responsible for DOM creation: tiles, targets, boxes, player and enemy elements.
+// This renderer groups DOM into three top-level layers inside `#game`:
+// - tilesLayer (background grid)
+// - objectsLayer (targets, boxes, portals)
+// - entitiesLayer (player, enemies)
 export function initRenderer(gameElement, parsedMap) {
   const mapLayout = parsedMap.baseLayout;
   const rows = mapLayout.length;
   const cols = mapLayout[0].length;
 
-  // Create tiles
+  // Create three container layers that fill the game area
+  const tilesLayer = document.createElement("div");
+  tilesLayer.classList.add("layer", "tiles-layer");
+  tilesLayer.style.position = "absolute";
+  tilesLayer.style.left = "0";
+  tilesLayer.style.top = "0";
+  tilesLayer.style.width = "100%";
+  tilesLayer.style.height = "100%";
+  tilesLayer.style.display = "grid";
+  tilesLayer.style.gridTemplateColumns = `repeat(${cols}, ${tileSize}px)`;
+  tilesLayer.style.gridTemplateRows = `repeat(${rows}, ${tileSize}px)`;
+  tilesLayer.style.zIndex = "0";
+
+  const objectsLayer = document.createElement("div");
+  objectsLayer.classList.add("layer", "objects-layer");
+  objectsLayer.style.position = "absolute";
+  objectsLayer.style.left = "0";
+  objectsLayer.style.top = "0";
+  objectsLayer.style.width = "100%";
+  objectsLayer.style.height = "100%";
+  objectsLayer.style.zIndex = "1";
+  objectsLayer.style.pointerEvents = "none";
+
+  const entitiesLayer = document.createElement("div");
+  entitiesLayer.classList.add("layer", "entities-layer");
+  entitiesLayer.style.position = "absolute";
+  entitiesLayer.style.left = "0";
+  entitiesLayer.style.top = "0";
+  entitiesLayer.style.width = "100%";
+  entitiesLayer.style.height = "100%";
+  entitiesLayer.style.zIndex = "2";
+  entitiesLayer.style.pointerEvents = "none";
+
+  // Ensure gameElement is positioned so absolute layers align
+  gameElement.style.position = gameElement.style.position || "relative";
+
+  // Append layers in order (tiles below objects below entities)
+  gameElement.appendChild(tilesLayer);
+  gameElement.appendChild(objectsLayer);
+  gameElement.appendChild(entitiesLayer);
+
+  // Create tiles inside tilesLayer
   mapLayout.forEach((row, rowIndex) => {
     [...row].forEach((cell, colIndex) => {
       const tile = document.createElement("div");
@@ -16,7 +61,7 @@ export function initRenderer(gameElement, parsedMap) {
       tile.dataset.col = colIndex;
       const isWall = cell === "#";
       tile.classList.add(isWall ? "wall" : "floor");
-      gameElement.appendChild(tile);
+      tilesLayer.appendChild(tile);
     });
   });
 
@@ -30,7 +75,7 @@ export function initRenderer(gameElement, parsedMap) {
     portal.style.height = `${targetSize}px`;
     positionElement(portal, row, col, targetSize);
     targetElements.set(key, portal);
-    gameElement.appendChild(portal);
+    objectsLayer.appendChild(portal);
   });
 
   // Player portal element (exit)
@@ -48,7 +93,7 @@ export function initRenderer(gameElement, parsedMap) {
       playerPortal.col,
       exitPortalSize
     );
-    gameElement.appendChild(playerPortalElement);
+    objectsLayer.appendChild(playerPortalElement);
   }
 
   // Boxes
@@ -62,7 +107,7 @@ export function initRenderer(gameElement, parsedMap) {
     box.draggable = false;
     positionElement(box, row, col, boxSize);
     boxes.set(posKey(row, col), box);
-    gameElement.appendChild(box);
+    objectsLayer.appendChild(box);
   });
 
   // Enemy element (if present)
@@ -76,8 +121,7 @@ export function initRenderer(gameElement, parsedMap) {
     enemy.style.width = `${tileSize}px`;
     enemy.style.height = `${tileSize}px`;
     enemy.style.pointerEvents = "none";
-    enemy.style.zIndex = "1";
-    gameElement.appendChild(enemy);
+    entitiesLayer.appendChild(enemy);
     positionElement(enemy, parsedMap.enemyStart.row, parsedMap.enemyStart.col);
   }
 
@@ -89,9 +133,8 @@ export function initRenderer(gameElement, parsedMap) {
   player.style.width = `${tileSize}px`;
   player.style.height = `${tileSize}px`;
   player.style.pointerEvents = "none";
-  player.style.zIndex = "2";
   player.draggable = false;
-  gameElement.appendChild(player);
+  entitiesLayer.appendChild(player);
   positionElement(player, parsedMap.playerStart.row, parsedMap.playerStart.col);
 
   function positionElement(element, row, col, size = tileSize) {
@@ -99,6 +142,8 @@ export function initRenderer(gameElement, parsedMap) {
     const x = col * tileSize + offset;
     const y = row * tileSize + offset;
     element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    // Ensure absolute-positioned elements are positioned relative to gameElement
+    element.style.position = element.style.position || "absolute";
   }
 
   function removeAllBoxes() {
@@ -118,7 +163,7 @@ export function initRenderer(gameElement, parsedMap) {
       box.draggable = false;
       positionElement(box, row, col, boxSize);
       boxes.set(posKey(row, col), box);
-      gameElement.appendChild(box);
+      objectsLayer.appendChild(box);
     });
   }
 
