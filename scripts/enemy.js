@@ -6,7 +6,8 @@
  * methods to reset position and expose the current location.
  */
 
-import { posKey } from "./utils.js";
+// Note: the project previously used a posKey utility to encode
+// coordinates as strings. We now inline `${row},${col}` where needed.
 
 // Enemy controller encapsulates enemy position and movement strategy.
 // It hides pathfinding and movement policy details and only exposes a
@@ -38,7 +39,7 @@ export function createEnemyController({
     // A tile is considered blocked for the enemy if it contains a wall
     // or a box (boxes are obstacles). `boxesHasKey` is provided by main
     // to allow the enemy to query the current dynamic box positions.
-    if (boxesHasKey(posKey(row, col))) return true;
+    if (boxesHasKey(`${row},${col}`)) return true;
     return false;
   }
 
@@ -64,11 +65,11 @@ export function createEnemyController({
   }
 
   function findNextStepTowardPlayer(startRow, startCol) {
-    const startKey = posKey(startRow, startCol);
+    const startKey = `${startRow},${startCol}`;
     const playerPos = getPlayerPos();
     const targetRow = playerPos.row;
     const targetCol = playerPos.col;
-    const targetKey = posKey(targetRow, targetCol);
+    const targetKey = `${targetRow},${targetCol}`;
     if (startKey === targetKey) return null;
 
     // Breadth-first search from the enemy's position to the player's
@@ -85,12 +86,13 @@ export function createEnemyController({
       for (const dir of movementVectors) {
         const nextRow = current.row + dir.row;
         const nextCol = current.col + dir.col;
-        const key = posKey(nextRow, nextCol);
+        const key = `${nextRow},${nextCol}`;
         if (visited.has(key)) continue;
         if (isEnemyDestinationBlocked(nextRow, nextCol)) continue;
         visited.add(key);
-        // Parent pointer is stored as a posKey string for simplicity.
-        parents.set(key, posKey(current.row, current.col));
+        // Parent pointer stored as "r,c" string; we inline the same
+        // encoding here instead of calling an extra helper.
+        parents.set(key, `${current.row},${current.col}`);
         if (key === targetKey) {
           foundKey = key;
           break outerLoop;

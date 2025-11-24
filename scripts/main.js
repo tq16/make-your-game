@@ -19,7 +19,6 @@ import {
   movementVectors,
   mapSets,
   parseMapLayout,
-  posKey,
   pickRandom,
   playClickSound,
   ensureBackgroundAudio,
@@ -217,7 +216,7 @@ function isBlocked(row, col) {
   const outOfBounds = row < 0 || row >= rows || col < 0 || col >= cols;
   if (outOfBounds) return true;
   if (mapLayout[row][col] === "#") return true;
-  if (boxes.has(posKey(row, col))) return true;
+  if (boxes.has(`${row},${col}`)) return true;
   const enemyPos = enemyController?.getPosition?.() ?? { row: null, col: null };
   if (enemyPos.row === row && enemyPos.col === col) return true;
   return false;
@@ -240,7 +239,7 @@ function handleMove(direction) {
   if (isOutOfBounds) return;
   if (mapLayout[nextRow][nextCol] === "#") return;
 
-  const boxKey = posKey(nextRow, nextCol);
+  const boxKey = `${nextRow},${nextCol}`;
   const box = boxes.get(boxKey);
 
   if (box) {
@@ -260,7 +259,7 @@ function handleMove(direction) {
     };
     if (enemyPos.row === boxTargetRow && enemyPos.col === boxTargetCol) return;
 
-    const targetKey = posKey(boxTargetRow, boxTargetCol);
+    const targetKey = `${boxTargetRow},${boxTargetCol}`;
     if (boxes.has(targetKey)) return;
     const enemyPos2 = enemyController?.getPosition?.() ?? {
       row: null,

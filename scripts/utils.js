@@ -5,10 +5,6 @@
  * here so other modules remain focused on behavior.
  */
 
-export function posKey(row, col) {
-  return `${row},${col}`;
-}
-
 export function pickRandom(list) {
   if (!Array.isArray(list) || list.length === 0) {
     throw new Error("No maps available for the selected difficulty.");

@@ -1,5 +1,4 @@
 import { tileSize, boxSize, targetSize, exitPortalSize } from "./constants.js";
-import { posKey } from "./utils.js";
 
 // Responsible for DOM creation: tiles, targets, boxes, player and enemy elements.
 // This renderer groups DOM into three top-level layers inside `#game`:
@@ -71,7 +70,7 @@ export function initRenderer(gameElement, parsedMap) {
   // the boxes map to determine when a level is completed.
   const targetElements = new Map();
   parsedMap.targets.forEach(({ row, col }) => {
-    const key = posKey(row, col);
+    const key = `${row},${col}`;
     const portal = document.createElement("div");
     portal.classList.add("portal-target");
     portal.classList.add("target-size");
@@ -100,7 +99,8 @@ export function initRenderer(gameElement, parsedMap) {
   }
 
   // Boxes are DOM nodes inserted into the objectsLayer. Their logical
-  // positions are tracked in the `boxes` Map keyed by `posKey(row,col)`.
+  // positions are tracked in the `boxes` Map keyed by the string
+  // `${row},${col}` (e.g. "3,5").
   const boxes = new Map();
   parsedMap.boxes.forEach(({ row, col }) => {
     const box = document.createElement("img");
@@ -109,7 +109,7 @@ export function initRenderer(gameElement, parsedMap) {
     box.classList.add("box-size");
     box.draggable = false;
     positionElement(box, row, col, boxSize);
-    boxes.set(posKey(row, col), box);
+    boxes.set(`${row},${col}`, box);
     objectsLayer.appendChild(box);
   });
 
@@ -165,7 +165,7 @@ export function initRenderer(gameElement, parsedMap) {
       box.classList.add("box-size");
       box.draggable = false;
       positionElement(box, row, col, boxSize);
-      boxes.set(posKey(row, col), box);
+      boxes.set(`${row},${col}`, box);
       objectsLayer.appendChild(box);
     });
   }
@@ -174,7 +174,7 @@ export function initRenderer(gameElement, parsedMap) {
     boxes,
     targetElements,
     targetKeys: new Set(
-      parsedMap.targets.map(({ row, col }) => posKey(row, col))
+      parsedMap.targets.map(({ row, col }) => `${row},${col}`)
     ),
     player,
     enemy,

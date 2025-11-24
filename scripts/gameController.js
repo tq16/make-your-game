@@ -6,7 +6,7 @@
  * Exports: createGameController({ ... }) -> { handlePlayerHit, checkWinCondition, restartGameSameMap, ... }
  */
 
-import { posKey } from "./utils.js";
+// Positional keys are encoded inline as `${row},${col}` strings now.
 
 export function createGameController({
   parsedMap,
@@ -45,7 +45,7 @@ export function createGameController({
       col >= mapLayout[0].length;
     if (outOfBounds) return true;
     if (mapLayout[row][col] === "#") return true;
-    if (boxes.has(posKey(row, col))) return true;
+    if (boxes.has(`${row},${col}`)) return true;
     const enemyPos = enemyController?.getPosition?.() ?? {
       row: null,
       col: null,
@@ -64,13 +64,13 @@ export function createGameController({
     // tile that can serve as a respawn point.
     if (!isBlocked(start.row, start.col)) return start;
     const queue = [start];
-    const visited = new Set([posKey(start.row, start.col)]);
+    const visited = new Set([`${start.row},${start.col}`]);
     while (queue.length > 0) {
       const current = queue.shift();
       for (const dir of movementVectors) {
         const nextRow = current.row + dir.row;
         const nextCol = current.col + dir.col;
-        const key = posKey(nextRow, nextCol);
+        const key = `${nextRow},${nextCol}`;
         if (visited.has(key)) continue;
         visited.add(key);
         // If this neighbouring tile is free, use it as respawn.

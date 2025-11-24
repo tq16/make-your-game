@@ -25,7 +25,7 @@ export {
 } from "./constants.js";
 
 export { mapSets, parseMapLayout } from "./maps.js";
-export { posKey, pickRandom } from "./utils.js";
+export { pickRandom } from "./utils.js";
 
 export { playClickSound, ensureBackgroundAudio, primeAudio } from "./audio.js";
 

@@ -20,7 +20,7 @@ export const difficultyTimeLimits = {
 
 export const defaultDifficulty = "easy";
 export const initialLives = 3;
-export const damageCooldownMs = 1000;
+export const damageCooldownMs = 3000;
 export const enemyMoveIntervalMs = 600;
 
 export const movementVectors = [
