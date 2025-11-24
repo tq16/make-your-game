@@ -1,3 +1,11 @@
+/*
+ * gameController.js
+ * Purpose: Coordinate high-level game state: lives, respawning, win/lose
+ * detection and level restart. The controller receives references to the
+ * renderer, loop, timer and other helpers so it can reset them when needed.
+ * Exports: createGameController({ ... }) -> { handlePlayerHit, checkWinCondition, restartGameSameMap, ... }
+ */
+
 import { posKey } from "./utils.js";
 
 export function createGameController({
@@ -23,6 +31,9 @@ export function createGameController({
   let canTakeDamage = true;
 
   function renderLives() {
+    // Delegate to HUD to render the current number of lives. HUD is
+    // responsible for DOM details (heart icons); the controller only
+    // updates the numeric state.
     if (hud && typeof hud.renderLives === "function") hud.renderLives(lives);
   }
 
@@ -48,6 +59,9 @@ export function createGameController({
       row: parsedMap.playerStart.row,
       col: parsedMap.playerStart.col,
     };
+    // If the canonical player start is not blocked (no wall/box/enemy),
+    // return it. Otherwise do a BFS outward to find the nearest walkable
+    // tile that can serve as a respawn point.
     if (!isBlocked(start.row, start.col)) return start;
     const queue = [start];
     const visited = new Set([posKey(start.row, start.col)]);
@@ -59,6 +73,7 @@ export function createGameController({
         const key = posKey(nextRow, nextCol);
         if (visited.has(key)) continue;
         visited.add(key);
+        // If this neighbouring tile is free, use it as respawn.
         if (!isBlocked(nextRow, nextCol)) return { row: nextRow, col: nextCol };
         const outOfBounds =
           nextRow < 0 ||
@@ -85,8 +100,10 @@ export function createGameController({
     renderLives();
 
     if (lives <= 0) {
+      // On zero lives: stop the loop and notify the host (usually main)
+      // to present a game-over UI. The controller does not navigate away
+      // itself to keep control of UI presentation in the hosting code.
       loop.stop();
-      // notify host (main) so it can show UI for game over
       if (typeof onLose === "function") onLose();
       return;
     }
@@ -105,6 +122,10 @@ export function createGameController({
   }
 
   function checkWinCondition() {
+    // Win requires: a defined portal, all boxes delivered to targets, and
+    // the player physically standing on the exit portal tile. When all
+    // conditions are satisfied we stop the loop and notify the host so it
+    // can show the victory UI.
     if (!parsedMap.playerPortal) return;
     if (!areBoxesDelivered()) return;
     const playerPos = getPlayerPos();
@@ -113,9 +134,7 @@ export function createGameController({
       playerPos.col === parsedMap.playerPortal.col;
     if (!onPortal) return;
     loop.stop();
-    // notify host (main) so it can show UI for victory
     if (typeof onWin === "function") onWin();
-    // caller will decide how to present the win and navigate
   }
 
   let enemyController = null;

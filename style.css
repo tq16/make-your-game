@@ -1,3 +1,44 @@
+/* ===== CSS Variables for Dynamic Sizing ===== */
+:root {
+  --tile-size: 80px;
+  --box-size: 80px;
+  --target-size: 50px;
+  --exit-portal-size: 50px;
+}
+/* ===== Utility Classes for JS Layout ===== */
+.absolute-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.relative-parent {
+  position: relative;
+}
+
+.target-size {
+  width: var(--target-size, 50px);
+  height: var(--target-size, 50px);
+}
+
+.exit-portal-size {
+  width: var(--exit-portal-size, 50px);
+  height: var(--exit-portal-size, 50px);
+}
+
+.box-size {
+  width: var(--box-size, 80px);
+  height: var(--box-size, 80px);
+}
+
+.absolute-entity {
+  position: absolute;
+  width: var(--tile-size, 80px);
+  height: var(--tile-size, 80px);
+  pointer-events: none;
+}
 /* ===== General Reset ===== */
 * {
   box-sizing: border-box;

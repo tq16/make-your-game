@@ -1,3 +1,11 @@
+/*
+ * main.js
+ * Purpose: Application entry point. This file wires together all modules:
+ * renderer, input, loop, timer, enemy controller, HUD and game controller.
+ * It is intentionally thin aside from wiring and glue logic; the modules
+ * themselves contain the implementation details.
+ */
+
 import {
   tileSize,
   boxSize,
@@ -45,6 +53,8 @@ const levelTimeLimitSeconds =
   difficultyTimeLimits[activeDifficulty] ?? difficultyTimeLimits.easy;
 
 if (game) {
+  // Size the `#game` container to match the tile grid so absolute
+  // positioned children inside the renderer align correctly.
   game.style.width = `${cols * tileSize}px`;
   game.style.height = `${rows * tileSize}px`;
   game.style.gridTemplateColumns = `repeat(${cols}, ${tileSize}px)`;
@@ -217,6 +227,9 @@ function isBlocked(row, col) {
 
 // Movement handler used by the centralized input module.
 function handleMove(direction) {
+  // Movement is gated by `gameLoopActive` so we can disable input when
+  // the game is paused or an overlay is visible. This avoids race
+  // conditions where movement would happen during restart transitions.
   if (!gameLoopActive) return;
 
   const nextRow = playerRow + direction.row;
@@ -270,6 +283,8 @@ function handleMove(direction) {
       col: null,
     };
     if (enemyPosNow.row === playerRow && enemyPosNow.col === playerCol) {
+      // Helpful debug line when diagnosing collisions. This runs when the
+      // player walks into the same tile occupied by the enemy.
       console.debug(
         "collision: player moved into enemy at",
         playerRow,

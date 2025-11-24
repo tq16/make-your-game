@@ -1,5 +1,8 @@
 // input.js
 // Centralizes keyboard handling and exposes a small API to attach move/restart callbacks.
+// Purpose: Keep all keyboard mappings in one place (including Arabic layout
+// equivalents). Callers provide `onMove` and `onRestart` callbacks so input
+// logic remains decoupled from game logic.
 
 export function setupInput({ onMove, onRestart }) {
   const directions = {
@@ -23,8 +26,11 @@ export function setupInput({ onMove, onRestart }) {
   };
 
   function keydownHandler(event) {
-    // DEBUG: log key events to help diagnose input issues
-    // Remove or guard this in production if noisy.
+    // DEBUG: log key events to help diagnose input issues during
+    // development. Browsers may report different `event.key` values
+    // depending on the user's keyboard layout and OS — logging helps
+    // verify the mappings (especially for Arabic layouts).
+    // Remove or conditionally enable this in production if it is noisy.
     console.debug("input.keydown:", event.key);
     const direction = directions[event.key];
     if (direction && typeof onMove === "function") {

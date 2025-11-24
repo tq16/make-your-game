@@ -45,6 +45,9 @@ export function createOverlay() {
   backdrop.appendChild(panel);
   document.body.appendChild(backdrop);
 
+  // Track visible state and current mode. `mode` controls which buttons
+  // are shown; 'pause' includes Resume, while 'end' is a terminal state
+  // (no Resume — player must Restart or go Home).
   let visible = false;
   let mode = "pause"; // 'pause' shows resume; 'end' hides resume
 
