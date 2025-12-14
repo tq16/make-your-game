@@ -73,7 +73,7 @@ export function createOverlay() {
     title.textContent = t;
     message.textContent = m;
     mode = mMode;
-    resumeBtn.style.display = mode === "pause" ? "inline-block" : "none";
+    resumeBtn.classList.toggle("hidden", mode !== "pause");
     backdrop.classList.add("visible");
     visible = true;
   }

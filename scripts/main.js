@@ -41,6 +41,7 @@ const requestedDifficulty =
 const activeDifficulty = mapSets[requestedDifficulty]
   ? requestedDifficulty
   : defaultDifficulty;
+const DEBUG_LOGGING = false;
 const activeMapLayout = pickRandom(mapSets[activeDifficulty]);
 const parsedMap = parseMapLayout(activeMapLayout);
 const mapLayout = parsedMap.baseLayout;
@@ -51,22 +52,18 @@ const difficultyLabel =
 const levelTimeLimitSeconds =
   difficultyTimeLimits[activeDifficulty] ?? difficultyTimeLimits.easy;
 
-if (game) {
-  // Size the `#game` container to match the tile grid so absolute
-  // positioned children inside the renderer align correctly.
-  game.style.width = `${cols * tileSize}px`;
-  game.style.height = `${rows * tileSize}px`;
-  game.style.gridTemplateColumns = `repeat(${cols}, ${tileSize}px)`;
-  game.style.gridTemplateRows = `repeat(${rows}, ${tileSize}px)`;
+// Sync layout-related CSS variables so sizing and grid templates live in CSS.
+function applySizingCssVars() {
+  const root = document.documentElement;
+  root.style.setProperty("--tile-size", `${tileSize}px`);
+  root.style.setProperty("--box-size", `${boxSize}px`);
+  root.style.setProperty("--target-size", `${targetSize}px`);
+  root.style.setProperty("--exit-portal-size", `${exitPortalSize}px`);
+  root.style.setProperty("--game-cols", cols);
+  root.style.setProperty("--game-rows", rows);
 }
+applySizingCssVars();
 
-if (gameScreen) {
-  gameScreen.style.width = `${cols * tileSize}px`;
-  gameScreen.style.height = `${rows * tileSize}px`;
-}
-
-let lives = initialLives;
-let canTakeDamage = true;
 const hud = setupHud(initialLives);
 
 // renderer will create and expose these collections/elements
@@ -76,10 +73,8 @@ let targetKeys = new Set();
 
 let enemy = null;
 let enemyController = null;
-let animationFrameId = null;
 let gameLoopActive = false;
 let playerPortalElement = null;
-let playerPortal = parsedMap.playerPortal;
 
 // Initialize rendering (tiles, boxes, targets, player, enemy)
 const renderer = initRenderer(game, parsedMap);
@@ -89,6 +84,7 @@ targetKeys = renderer.targetKeys;
 const player = renderer.player;
 enemy = renderer.enemy;
 playerPortalElement = renderer.playerPortalElement;
+const positionElement = renderer.positionElement;
 
 let playerRow = parsedMap.playerStart.row;
 let playerCol = parsedMap.playerStart.col;
@@ -186,19 +182,12 @@ enemyController = createEnemyController({
 });
 gameController.setEnemyController(enemyController);
 
-function positionElement(element, row, col, size = tileSize) {
-  const offset = (tileSize - size) / 2;
-  const x = col * tileSize + offset;
-  const y = row * tileSize + offset;
-  element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-}
-
 function updatePlayerPosition() {
   positionElement(player, playerRow, playerCol);
 }
 
 updatePlayerPosition();
-renderLives();
+gameController.renderLives();
 updateTargetVisuals();
 updatePlayerPortalState();
 timer.render(true);
@@ -207,20 +196,6 @@ document.addEventListener("click", primeAudio, { once: true });
 document.addEventListener("keydown", primeAudio, { once: true });
 document.addEventListener("pointerdown", primeAudio, { once: true });
 document.addEventListener("touchstart", primeAudio, { once: true });
-
-function renderLives() {
-  hud.renderLives(lives);
-}
-
-function isBlocked(row, col) {
-  const outOfBounds = row < 0 || row >= rows || col < 0 || col >= cols;
-  if (outOfBounds) return true;
-  if (mapLayout[row][col] === "#") return true;
-  if (boxes.has(`${row},${col}`)) return true;
-  const enemyPos = enemyController?.getPosition?.() ?? { row: null, col: null };
-  if (enemyPos.row === row && enemyPos.col === col) return true;
-  return false;
-}
 
 // Player hit, respawn and lives are handled by gameController
 
@@ -284,11 +259,13 @@ function handleMove(direction) {
     if (enemyPosNow.row === playerRow && enemyPosNow.col === playerCol) {
       // Helpful debug line when diagnosing collisions. This runs when the
       // player walks into the same tile occupied by the enemy.
-      console.debug(
-        "collision: player moved into enemy at",
-        playerRow,
-        playerCol
-      );
+      if (DEBUG_LOGGING) {
+        console.debug(
+          "collision: player moved into enemy at",
+          playerRow,
+          playerCol
+        );
+      }
       // delegate to gameController handler (will decrement lives, respawn or end)
       if (
         gameController &&

@@ -5,6 +5,7 @@
 // logic remains decoupled from game logic.
 
 export function setupInput({ onMove, onRestart }) {
+  const DEBUG_INPUT = false;
   const directions = {
     ArrowUp: { row: -1, col: 0 },
     ArrowDown: { row: 1, col: 0 },
@@ -31,7 +32,7 @@ export function setupInput({ onMove, onRestart }) {
     // depending on the user's keyboard layout and OS — logging helps
     // verify the mappings (especially for Arabic layouts).
     // Remove or conditionally enable this in production if it is noisy.
-    console.debug("input.keydown:", event.key);
+    if (DEBUG_INPUT) console.debug("input.keydown:", event.key);
     const direction = directions[event.key];
     if (direction && typeof onMove === "function") {
       onMove(direction);

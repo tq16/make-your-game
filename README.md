@@ -1,6 +1,6 @@
-# Make Your Game
+# Parabox Escape
 
-A fast DOM-based JavaScript game engine. Players deliver boxes to portals while avoiding enemies.
+Lightweight DOM-based puzzle where players push boxes onto portal targets, avoid an enemy, and escape.
 
 ---
 
@@ -35,7 +35,7 @@ A fast DOM-based JavaScript game engine. Players deliver boxes to portals while 
 
 **Responsibilities:**
 
-- DOM rendering (3-layer system)
+- DOM rendering (2-layer system: tiles + entities)
 - HUD (lives, timer display)
 - Overlay (pause, win, lose screens)
 - Audio & sound effects
@@ -68,8 +68,7 @@ A fast DOM-based JavaScript game engine. Players deliver boxes to portals while 
 ### Step 2: Key Integration Points
 
 - `main.js` wires all modules together
-- Engine sends callbacks (collision, win, lose) to UI
-- UI updates renderer when engine state changes
+- Engine sends callbacks (collision, win, lose) to UI; UI updates renderer when engine state changes
 - Input flows: `input.js` → `main.handleMove` → renderer/engine
 
 ### Step 3: Testing Checklist
@@ -119,8 +118,8 @@ make-your-game/
 
 ## How to Run
 
-1. **Open Live Server** — Right-click `index.html` → Open with Live Server
-2. **Play** — Use Arrow keys or WASD to move, R to restart, Esc to pause
+1. Serve the folder statically (e.g., VS Code Live Server or `python -m http.server`).
+2. Open `index.html`. Use Arrow keys/WASD (Arabic WASD supported) to move, `R` to restart, `Esc` to pause.
 
 ---
 
@@ -139,7 +138,7 @@ make-your-game/
 
 ## Notes
 
-- Each module exports a factory function (e.g., `createRenderer()`)
-- Engine communicates via callbacks (collision, win, lose)
-- Coordinate keys use inline `${row},${col}` format
-- Frame budget: ~16ms per frame at 60 FPS
+- Modules export small helpers/creators (e.g., `initRenderer`, `createEnemyController`) and are re-exported via `scripts/game.bundle.js`.
+- Engine communicates via callbacks (collision, win, lose).
+- Coordinate keys use inline `${row},${col}` strings.
+- Sizing is controlled via CSS variables on `:root` (set in `main.js`), so keep JS and CSS in sync through those variables.

@@ -4,7 +4,15 @@
   --box-size: 80px;
   --target-size: 50px;
   --exit-portal-size: 50px;
+  --game-cols: 0;
+  --game-rows: 0;
 }
+
+/* ===== 3-LAYER ARCHITECTURE ===== */
+/* Layer 1: Background/Static (tiles, walls, floors) - z-index: 0 */
+/* Layer 2: Gameplay (all game elements) - z-index: 1 */
+/* Layer 3: HUD/Overlays (timer, lives, pause overlay) - z-index: 10+ */
+
 /* ===== Utility Classes for JS Layout ===== */
 .absolute-fill {
   position: absolute;
@@ -39,6 +47,7 @@
   height: var(--tile-size, 80px);
   pointer-events: none;
 }
+
 /* ===== General Reset ===== */
 * {
   box-sizing: border-box;
@@ -182,7 +191,7 @@ button:hover {
   display: none;
 }
 
-/* ===== Game Area ===== */
+/* ===== LAYER 1: Game Area (Background) ===== */
 #game {
   position: relative;
   display: grid;
@@ -190,8 +199,14 @@ button:hover {
   background: #222;
   overflow: hidden;
   margin: 0;
+  width: calc(var(--game-cols) * var(--tile-size));
+  height: calc(var(--game-rows) * var(--tile-size));
+  grid-template-columns: repeat(var(--game-cols), var(--tile-size));
+  grid-template-rows: repeat(var(--game-rows), var(--tile-size));
+  z-index: 0;
 }
 
+/* ===== LAYER 3: HUD/Topbar (Overlay) ===== */
 .topbar {
   position: fixed;
   top: 24px;
@@ -223,6 +238,8 @@ button:hover {
   justify-content: center;
   align-items: center;
   box-sizing: border-box;
+  width: calc(var(--game-cols) * var(--tile-size));
+  height: calc(var(--game-rows) * var(--tile-size));
 }
 
 #livesHud {
@@ -271,33 +288,29 @@ button:hover {
   filter: grayscale(100%);
 }
 
-/* ===== Player ===== */
+/* ===== LAYER 2: Player (Gameplay) ===== */
 #player {
   position: absolute;
   left: 0;
   top: 0;
-  width: 80px;
-  height: 80px;
-  transition: transform 0.05s linear;
-  will-change: transform;
+  width: var(--tile-size);
+  height: var(--tile-size);
 }
 
-/* ===== Enemies ===== */
+/* ===== LAYER 2: Enemies (Gameplay) ===== */
 .enemy {
   position: absolute;
   left: 0;
   top: 0;
-  width: 80px;
-  height: 80px;
-  will-change: transform;
+  width: var(--tile-size);
+  height: var(--tile-size);
 }
 
-/* ===== Portals ===== */
+/* ===== LAYER 2: Portals (Gameplay) ===== */
 .portal {
   position: absolute;
   width: 50px;
   height: 50px;
-  animation: portal-glow 2s infinite ease-in-out;
 }
 
 .portal-target {
@@ -311,16 +324,11 @@ button:hover {
     rgba(14, 165, 233, 0.2) 65%,
     transparent 100%
   );
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
   pointer-events: none;
-  z-index: 0;
-  transition: transform 0.2s ease, filter 0.2s ease;
-  will-change: transform, filter;
 }
 
 .portal-target.filled {
   transform: scale(1.12);
-  filter: drop-shadow(0 0 16px rgba(52, 211, 153, 0.8));
 }
 
 .player-portal {
@@ -336,21 +344,16 @@ button:hover {
   );
   pointer-events: none;
   opacity: 0.65;
-  box-shadow: 0 0 14px rgba(236, 72, 153, 0.6);
-  transition: opacity 0.2s ease, box-shadow 0.2s ease;
-  z-index: 0;
-  will-change: transform, opacity, box-shadow;
 }
 
 .player-portal.active {
   opacity: 1;
-  box-shadow: 0 0 24px rgba(52, 211, 153, 0.9);
 }
 
-/* ===== Tiles ===== */
+/* ===== LAYER 1: Tiles (Background) ===== */
 .tile {
-  width: 80px;
-  height: 80px;
+  width: var(--tile-size);
+  height: var(--tile-size);
 }
 
 .tile.floor {
@@ -362,6 +365,7 @@ button:hover {
   border: 2px solid #666;
 }
 
+/* ===== LAYER 2: Boxes (Gameplay) ===== */
 .box {
   position: absolute;
   left: 0;
@@ -369,21 +373,6 @@ button:hover {
   pointer-events: none;
   user-select: none;
   object-fit: cover;
-  image-rendering: pixelated;
-  z-index: 1;
-  transition: transform 0.08s linear;
-  will-change: transform;
-}
-
-/* Glow effect for portals */
-@keyframes portal-glow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 5px cyan);
-  }
-  50% {
-    filter: drop-shadow(0 0 20px cyan);
-  }
 }
 
 /* ===== HUD ===== */
@@ -392,12 +381,13 @@ button:hover {
   top: 10px;
   left: 10px;
   font-size: 18px;
+  z-index: 10;
 }
 
-/* ===== Overlay (Pause / End modal) ===== */
+/* ===== LAYER 3: Overlay (Pause / End modal) ===== */
 #gameOverlay.game-overlay {
   position: fixed;
-  inset: 0; /* top:0; right:0; bottom:0; left:0; */
+  inset: 0;
   background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
@@ -449,3 +439,16 @@ button:hover {
     flex-direction: column;
   }
 }
+
+/* ===== Layer System (Enforced - ONLY 3 LAYERS) ===== */
+.tiles-layer {
+  display: grid;
+  grid-template-columns: repeat(var(--game-cols), var(--tile-size));
+  grid-template-rows: repeat(var(--game-rows), var(--tile-size));
+}
+
+.gameplay-layer {
+  pointer-events: none;
+}
+
+/* NO extra rules - keep it simple */
