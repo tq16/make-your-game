@@ -98,6 +98,9 @@ const timer = createTimer(levelTimeLimitSeconds, hud);
 // and will assign after we create the game controller (circular wiring).
 const loop = createGameLoop({
   onTick: (timestamp, delta) => {
+    // If an overlay is visible, treat the game as paused (no enemy or timer updates).
+    if (overlay && typeof overlay.isVisible === "function" && overlay.isVisible())
+      return;
     if (enemyController) enemyController.handleEnemyStep(timestamp);
     timer.tick(delta);
   },
