@@ -1,4 +1,4 @@
-/* ===== CSS Variables for Dynamic Sizing ===== */
+/* ===== CSS Variables ===== */
 :root {
   --tile-size: 80px;
   --box-size: 80px;
@@ -6,46 +6,6 @@
   --exit-portal-size: 50px;
   --game-cols: 0;
   --game-rows: 0;
-}
-
-/* ===== 3-LAYER ARCHITECTURE ===== */
-/* Layer 1: Background/Static (tiles, walls, floors) - z-index: 0 */
-/* Layer 2: Gameplay (all game elements) - z-index: 1 */
-/* Layer 3: HUD/Overlays (timer, lives, pause overlay) - z-index: 10+ */
-
-/* ===== Utility Classes for JS Layout ===== */
-.absolute-fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.relative-parent {
-  position: relative;
-}
-
-.target-size {
-  width: var(--target-size, 50px);
-  height: var(--target-size, 50px);
-}
-
-.exit-portal-size {
-  width: var(--exit-portal-size, 50px);
-  height: var(--exit-portal-size, 50px);
-}
-
-.box-size {
-  width: var(--box-size, 80px);
-  height: var(--box-size, 80px);
-}
-
-.absolute-entity {
-  position: absolute;
-  width: var(--tile-size, 80px);
-  height: var(--tile-size, 80px);
-  pointer-events: none;
 }
 
 /* ===== General Reset ===== */
@@ -57,7 +17,7 @@
 
 /* ===== Page Layout ===== */
 body {
-  background: linear-gradient(180deg, #050505 0%, #121212 100%);
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -81,24 +41,29 @@ body {
 }
 
 .panel {
-  background: rgba(20, 20, 20, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 32px;
+  background: rgba(20, 20, 30, 0.85);
+  border: 1px solid rgba(100, 150, 255, 0.2);
+  border-radius: 20px;
+  padding: 40px;
+  /* NO box-shadow - creates extra layer */
 }
 
 .title {
-  font-size: 2.75rem;
-  letter-spacing: 4px;
+  font-size: 3rem;
+  letter-spacing: 6px;
   text-align: center;
   margin-bottom: 16px;
+  background: linear-gradient(135deg, #60a5fa, #a78bfa, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .tagline {
   text-align: center;
-  font-size: 1.1rem;
-  color: #b5b5b5;
-  margin-bottom: 32px;
+  font-size: 1.15rem;
+  color: #cbd5e1;
+  margin-bottom: 40px;
 }
 
 .cta {
@@ -106,13 +71,13 @@ body {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  margin-bottom: 32px;
-  gap: 12px;
+  margin-bottom: 40px;
+  gap: 16px;
 }
 
 .cta__label {
-  font-size: 1rem;
-  color: #d1d5db;
+  font-size: 1.05rem;
+  color: #e2e8f0;
   letter-spacing: 0.5px;
 }
 
@@ -120,114 +85,125 @@ body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 button {
   font-family: inherit;
   font-size: 1.1rem;
-  padding: 12px 32px;
-  border-radius: 999px;
+  padding: 14px 36px;
+  border-radius: 12px;
   border: none;
   cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-button#startButton {
-  background: linear-gradient(135deg, #34d399, #3b82f6);
-  color: #030712;
-}
-
-button.difficulty {
-  min-width: 120px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: #030712;
+  /* NO transition - creates extra layers */
   font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-button.difficulty[data-difficulty="easy"] {
-  background: linear-gradient(135deg, #34d399, #a7f3d0);
-}
-
-button.difficulty[data-difficulty="normal"] {
-  background: linear-gradient(135deg, #60a5fa, #c084fc);
-}
-
-button.difficulty[data-difficulty="hard"] {
-  background: linear-gradient(135deg, #f97316, #f43f5e);
-  color: #1a1a1a;
-}
-
-button.secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5f5f5;
 }
 
 button:hover {
-  transform: translateY(-2px);
+  /* NO transform - creates extra layers */
+  opacity: 0.9;
+}
+
+button.difficulty {
+  min-width: 130px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+button.difficulty[data-difficulty="easy"] {
+  background: linear-gradient(135deg, #10b981, #34d399);
+  color: #fff;
+}
+
+button.difficulty[data-difficulty="normal"] {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #fff;
+}
+
+button.difficulty[data-difficulty="hard"] {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: #fff;
+}
+
+button.secondary {
+  background: rgba(100, 150, 255, 0.15);
+  color: #f5f5f5;
+  border: 1px solid rgba(100, 150, 255, 0.3);
 }
 
 .details h2 {
-  font-size: 1.4rem;
-  margin-bottom: 12px;
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+  color: #e2e8f0;
 }
 
 .details ul {
-  list-style: disc;
-  padding-left: 20px;
-  color: #cfcfcf;
-  line-height: 1.6;
+  list-style: none;
+  padding-left: 0;
+  color: #cbd5e1;
+  line-height: 2;
 }
 
-.hud {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 16px;
+.details ul li::before {
+  content: "▸ ";
+  color: #60a5fa;
+  font-weight: bold;
+  margin-right: 8px;
 }
 
 .hidden {
   display: none;
 }
 
-/* ===== LAYER 1: Game Area (Background) ===== */
+/* ===== Utility Classes ===== */
+.absolute-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.relative-parent {
+  position: relative;
+}
+
+.target-size {
+  width: var(--target-size);
+  height: var(--target-size);
+}
+
+.exit-portal-size {
+  width: var(--exit-portal-size);
+  height: var(--exit-portal-size);
+}
+
+.box-size {
+  width: var(--box-size);
+  height: var(--box-size);
+}
+
+.absolute-entity {
+  position: absolute;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  pointer-events: none;
+}
+
+/* ===== Game Container ===== */
 #game {
   position: relative;
   display: grid;
-  border: 3px solid #fff;
-  background: #222;
+  border: 3px solid rgba(100, 150, 255, 0.4);
+  background: #0f0f1a;
   overflow: hidden;
   margin: 0;
   width: calc(var(--game-cols) * var(--tile-size));
   height: calc(var(--game-rows) * var(--tile-size));
   grid-template-columns: repeat(var(--game-cols), var(--tile-size));
   grid-template-rows: repeat(var(--game-rows), var(--tile-size));
-  z-index: 0;
-}
-
-/* ===== LAYER 3: HUD/Topbar (Overlay) ===== */
-.topbar {
-  position: fixed;
-  top: 24px;
-  left: 24px;
-  right: 24px;
-  z-index: 10;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  pointer-events: none;
-}
-
-.topbar button {
-  pointer-events: auto;
-}
-
-.status-cluster {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  pointer-events: auto;
+  /* NO box-shadow - creates extra layer */
+  border-radius: 8px;
 }
 
 .panel#gameScreen {
@@ -242,75 +218,47 @@ button:hover {
   height: calc(var(--game-rows) * var(--tile-size));
 }
 
-#livesHud {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  pointer-events: auto;
+/* ===== LAYER 1: Tiles (Background) ===== */
+.tiles-layer {
+  display: grid;
+  grid-template-columns: repeat(var(--game-cols), var(--tile-size));
+  grid-template-rows: repeat(var(--game-rows), var(--tile-size));
 }
 
-#timerHud {
-  padding: 6px 18px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(15, 23, 42, 0.65);
-  box-shadow: 0 0 12px rgba(96, 165, 250, 0.35);
-  text-transform: uppercase;
-  min-width: 120px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-#timerHud .timer-label {
-  font-size: 0.65rem;
-  letter-spacing: 1.2px;
-  color: #cbd5f5;
-}
-
-#timerHud .timer-primary {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #f8fafc;
-}
-
-#livesHud .heart {
-  width: 42px;
-  height: 42px;
-  filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.4));
-  transition: opacity 0.2s ease;
-}
-
-#livesHud .heart.lost {
-  opacity: 0.3;
-  filter: grayscale(100%);
-}
-
-/* ===== LAYER 2: Player (Gameplay) ===== */
-#player {
-  position: absolute;
-  left: 0;
-  top: 0;
+.tile {
   width: var(--tile-size);
   height: var(--tile-size);
 }
 
-/* ===== LAYER 2: Enemies (Gameplay) ===== */
+.tile.floor {
+  background: #1a1a28;
+}
+
+.tile.wall {
+  background: linear-gradient(135deg, #2d3748, #1a202c);
+  border: 2px solid #4a5568;
+}
+
+/* ===== LAYER 2: Gameplay Elements ===== */
+.gameplay-layer {
+  pointer-events: none;
+}
+
+.box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+#player,
 .enemy {
   position: absolute;
   left: 0;
   top: 0;
   width: var(--tile-size);
   height: var(--tile-size);
-}
-
-/* ===== LAYER 2: Portals (Gameplay) ===== */
-.portal {
-  position: absolute;
-  width: 50px;
-  height: 50px;
 }
 
 .portal-target {
@@ -320,15 +268,20 @@ button:hover {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(147, 197, 253, 0.9) 0%,
-    rgba(14, 165, 233, 0.2) 65%,
+    rgba(96, 165, 250, 0.8) 0%,
+    rgba(59, 130, 246, 0.3) 50%,
     transparent 100%
   );
   pointer-events: none;
 }
 
 .portal-target.filled {
-  transform: scale(1.12);
+  background: radial-gradient(
+    circle,
+    rgba(52, 211, 153, 0.9) 0%,
+    rgba(16, 185, 129, 0.4) 50%,
+    transparent 100%
+  );
 }
 
 .player-portal {
@@ -338,64 +291,106 @@ button:hover {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(248, 113, 113, 0.85) 0%,
-    rgba(126, 34, 206, 0.35) 70%,
+    rgba(236, 72, 153, 0.7) 0%,
+    rgba(168, 85, 247, 0.3) 50%,
     transparent 100%
   );
   pointer-events: none;
-  opacity: 0.65;
+  opacity: 0.6;
 }
 
 .player-portal.active {
   opacity: 1;
+  background: radial-gradient(
+    circle,
+    rgba(52, 211, 153, 0.9) 0%,
+    rgba(16, 185, 129, 0.5) 50%,
+    transparent 100%
+  );
 }
 
-/* ===== LAYER 1: Tiles (Background) ===== */
-.tile {
-  width: var(--tile-size);
-  height: var(--tile-size);
-}
-
-.tile.floor {
-  background: #2e2e2e;
-}
-
-.tile.wall {
-  background: #444;
-  border: 2px solid #666;
-}
-
-/* ===== LAYER 2: Boxes (Gameplay) ===== */
-.box {
-  position: absolute;
-  left: 0;
-  top: 0;
+/* ===== LAYER 3: HUD/Overlays - MERGED INTO ONE STACKING CONTEXT ===== */
+.topbar {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   pointer-events: none;
-  user-select: none;
-  object-fit: cover;
+  /* Force into same layer as overlay */
 }
 
-/* ===== HUD ===== */
-#hud {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  font-size: 18px;
-  z-index: 10;
+.topbar button {
+  pointer-events: auto;
 }
 
-/* ===== LAYER 3: Overlay (Pause / End modal) ===== */
+.status-cluster {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  pointer-events: auto;
+  /* Remove any isolation */
+}
+
+#timerHud {
+  padding: 10px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(100, 150, 255, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+  text-transform: uppercase;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  /* NO backdrop-filter - creates extra layer */
+  /* NO box-shadow - creates extra layer */
+}
+
+#timerHud .timer-label {
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  color: #94a3b8;
+}
+
+#timerHud .timer-primary {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #f1f5f9;
+}
+
+#livesHud {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  pointer-events: auto;
+}
+
+#livesHud .heart {
+  width: 44px;
+  height: 44px;
+}
+
+#livesHud .heart.lost {
+  opacity: 0.25;
+  /* Use CSS filter instead of inline - but no filter to avoid layers */
+  /* Just use opacity for lost state */
+}
+
+/* ===== Overlay (Pause/Win/Lose) ===== */
 #gameOverlay.game-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
   visibility: hidden;
   opacity: 0;
-  transition: opacity 160ms ease, visibility 160ms ease;
+  /* NO transition - creates extra layers during animation */
 }
 
 #gameOverlay.game-overlay.visible {
@@ -404,51 +399,48 @@ button:hover {
 }
 
 .overlay-panel {
-  min-width: 280px;
-  max-width: 520px;
-  padding: 18px;
-  border-radius: 10px;
-  background: #111;
+  min-width: 320px;
+  max-width: 560px;
+  padding: 32px;
+  border-radius: 20px;
+  background: rgba(20, 20, 30, 0.95);
+  border: 1px solid rgba(100, 150, 255, 0.3);
   color: #fff;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  /* NO box-shadow - might create extra layer */
 }
 
 #overlayTitle {
-  margin: 0 0 8px 0;
-  font-size: 1.4rem;
+  margin: 0 0 12px 0;
+  font-size: 2rem;
+  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 #overlayMessage {
-  margin: 0 0 16px 0;
-  color: #d1d5db;
+  margin: 0 0 24px 0;
+  color: #cbd5e1;
+  font-size: 1.1rem;
 }
 
 .overlay-buttons {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   justify-content: center;
 }
 
-/* Small responsive tweak */
+/* ===== Responsive ===== */
 @media (max-width: 420px) {
   .overlay-panel {
     width: calc(100% - 32px);
+    padding: 24px;
   }
   .overlay-buttons {
     flex-direction: column;
   }
+  .title {
+    font-size: 2.2rem;
+  }
 }
-
-/* ===== Layer System (Enforced - ONLY 3 LAYERS) ===== */
-.tiles-layer {
-  display: grid;
-  grid-template-columns: repeat(var(--game-cols), var(--tile-size));
-  grid-template-rows: repeat(var(--game-rows), var(--tile-size));
-}
-
-.gameplay-layer {
-  pointer-events: none;
-}
-
-/* NO extra rules - keep it simple */

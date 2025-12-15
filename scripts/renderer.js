@@ -10,7 +10,7 @@ export function initRenderer(gameElement, parsedMap) {
   const cols = mapLayout[0].length;
 
   // Clear any existing content to prevent layer buildup
-  gameElement.innerHTML = "";
+  gameElement.innerHTML = '';
 
   // === LAYER 1: TILES (Background Grid) ===
   const tilesLayer = document.createElement("div");
@@ -43,7 +43,7 @@ export function initRenderer(gameElement, parsedMap) {
   });
 
   // === POPULATE LAYER 2: All gameplay elements in order ===
-
+  
   // 1. Targets (Portal Receivers)
   const targetElements = new Map();
   parsedMap.targets.forEach(({ row, col }) => {
