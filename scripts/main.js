@@ -34,7 +34,6 @@ import {
 import { createOverlay } from "./overlay.js";
 
 const game = document.getElementById("game");
-const gameScreen = document.getElementById("gameScreen");
 const urlParams = new URLSearchParams(window.location.search);
 const requestedDifficulty =
   urlParams.get("difficulty")?.toLowerCase() ?? defaultDifficulty;
