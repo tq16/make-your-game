@@ -1,11 +1,10 @@
 // input.js
-// Centralizes keyboard handling and exposes a small API to attach move/restart callbacks.
+// Centralizes keyboard handling and exposes a small API to attach move/restart/pause callbacks.
 // Purpose: Keep all keyboard mappings in one place (including Arabic layout
-// equivalents). Callers provide `onMove` and `onRestart` callbacks so input
-// logic remains decoupled from game logic.
+// equivalents). Callers provide `onMove`, `onRestart`, and `onTogglePause`
+// callbacks so input logic remains decoupled from game logic.
 
-export function setupInput({ onMove, onRestart }) {
-  const DEBUG_INPUT = false;
+export function setupInput({ onMove, onRestart, onTogglePause }) {
   const directions = {
     ArrowUp: { row: -1, col: 0 },
     ArrowDown: { row: 1, col: 0 },
@@ -32,7 +31,6 @@ export function setupInput({ onMove, onRestart }) {
     // depending on the user's keyboard layout and OS — logging helps
     // verify the mappings (especially for Arabic layouts).
     // Remove or conditionally enable this in production if it is noisy.
-    if (DEBUG_INPUT) console.debug("input.keydown:", event.key);
     const direction = directions[event.key];
     if (direction && typeof onMove === "function") {
       onMove(direction);
@@ -45,6 +43,14 @@ export function setupInput({ onMove, onRestart }) {
       typeof onRestart === "function"
     ) {
       onRestart();
+      return;
+    }
+
+    if (
+      (event.key === "Escape" || event.key === "Esc") &&
+      typeof onTogglePause === "function"
+    ) {
+      onTogglePause();
     }
   }
 

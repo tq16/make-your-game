@@ -6,8 +6,6 @@ import { tileSize, boxSize, targetSize, exitPortalSize } from "./constants.js";
 // Layer 3: HUD - z-index: 10 (handled in HTML, not here)
 export function initRenderer(gameElement, parsedMap) {
   const mapLayout = parsedMap.baseLayout;
-  const rows = mapLayout.length;
-  const cols = mapLayout[0].length;
 
   // Clear any existing content to prevent layer buildup
   gameElement.innerHTML = '';

@@ -8,22 +8,9 @@
 
 import { formatTime } from "./utils.js";
 
-// Ensure an element with the given id exists in the document body. If not,
-// create a lightweight placeholder so the HUD can render into it.
-function ensureElement(id) {
-  const existing = document.getElementById(id);
-  if (existing) {
-    return existing;
-  }
-  const fallback = document.createElement("div");
-  fallback.id = id;
-  document.body.appendChild(fallback);
-  return fallback;
-}
-
 export function setupHud(initialLives) {
-  const livesHud = ensureElement("livesHud");
-  const timerHud = ensureElement("timerHud");
+  const livesHud = document.getElementById("livesHud");
+  const timerHud = document.getElementById("timerHud");
   let lastTimerSignature = "";
 
   function renderLives(livesRemaining) {

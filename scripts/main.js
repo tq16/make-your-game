@@ -342,12 +342,7 @@ setupInput({
       gameController.restartGameSameMap();
     }, 120);
   },
-});
-
-// Toggle pause overlay with Escape key. When paused we stop the loop and
-// block movement (gameLoopActive controls that). When resumed we restart.
-document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" || ev.key === "Esc") {
+  onTogglePause: () => {
     if (overlay.isVisible()) {
       if (overlay.getMode() === "pause") {
         overlay.hide();
@@ -362,5 +357,5 @@ document.addEventListener("keydown", (ev) => {
       gameLoopActive = false;
       overlay.show({ t: "Paused", m: "Game paused.", mMode: "pause" });
     }
-  }
+  },
 });
