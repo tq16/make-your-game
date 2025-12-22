@@ -431,6 +431,28 @@ button.secondary {
   justify-content: center;
 }
 
+.overlay-buttons button:hover {
+  opacity: 1;
+}
+
+.overlay-buttons button {
+  background: rgba(59, 130, 246, 0.14);
+  color: #e2e8f0;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.overlay-buttons button.primary {
+  background: rgba(59, 130, 246, 0.1);
+  color: #e2e8f0;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+}
+
+.overlay-buttons button.secondary {
+  background: rgba(59, 130, 246, 0.1);
+  color: #e2e8f0;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+}
+
 /* ===== Responsive ===== */
 @media (max-width: 420px) {
   .overlay-panel {

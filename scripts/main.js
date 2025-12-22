@@ -34,20 +34,27 @@ import {
 import { createOverlay } from "./overlay.js";
 
 const game = document.getElementById("game");
+
 const urlParams = new URLSearchParams(window.location.search);
+
 const requestedDifficulty =
   urlParams.get("difficulty")?.toLowerCase() ?? defaultDifficulty;
 const activeDifficulty = mapSets[requestedDifficulty]
   ? requestedDifficulty
   : defaultDifficulty;
-const DEBUG_LOGGING = false;
+
 const activeMapLayout = pickRandom(mapSets[activeDifficulty]);
+
 const parsedMap = parseMapLayout(activeMapLayout);
+
 const mapLayout = parsedMap.baseLayout;
+
 const rows = mapLayout.length;
 const cols = mapLayout[0].length;
+
 const difficultyLabel =
   activeDifficulty.charAt(0).toUpperCase() + activeDifficulty.slice(1);
+  
 const levelTimeLimitSeconds =
   difficultyTimeLimits[activeDifficulty] ?? difficultyTimeLimits.easy;
 
@@ -98,7 +105,11 @@ const timer = createTimer(levelTimeLimitSeconds, hud);
 const loop = createGameLoop({
   onTick: (timestamp, delta) => {
     // If an overlay is visible, treat the game as paused (no enemy or timer updates).
-    if (overlay && typeof overlay.isVisible === "function" && overlay.isVisible())
+    if (
+      overlay &&
+      typeof overlay.isVisible === "function" &&
+      overlay.isVisible()
+    )
       return;
     if (enemyController) enemyController.handleEnemyStep(timestamp);
     timer.tick(delta);
@@ -194,10 +205,8 @@ updateTargetVisuals();
 updatePlayerPortalState();
 timer.render(true);
 
-document.addEventListener("click", primeAudio, { once: true });
 document.addEventListener("keydown", primeAudio, { once: true });
 document.addEventListener("pointerdown", primeAudio, { once: true });
-document.addEventListener("touchstart", primeAudio, { once: true });
 
 // Player hit, respawn and lives are handled by gameController
 
@@ -238,11 +247,7 @@ function handleMove(direction) {
 
     const targetKey = `${boxTargetRow},${boxTargetCol}`;
     if (boxes.has(targetKey)) return;
-    const enemyPos2 = enemyController?.getPosition?.() ?? {
-      row: null,
-      col: null,
-    };
-    if (enemyPos2.row === nextRow && enemyPos2.col === nextCol) return;
+    if (enemyPos.row === nextRow && enemyPos.col === nextCol) return;
 
     boxes.delete(boxKey);
     boxes.set(targetKey, box);
@@ -259,15 +264,6 @@ function handleMove(direction) {
       col: null,
     };
     if (enemyPosNow.row === playerRow && enemyPosNow.col === playerCol) {
-      // Helpful debug line when diagnosing collisions. This runs when the
-      // player walks into the same tile occupied by the enemy.
-      if (DEBUG_LOGGING) {
-        console.debug(
-          "collision: player moved into enemy at",
-          playerRow,
-          playerCol
-        );
-      }
       // delegate to gameController handler (will decrement lives, respawn or end)
       if (
         gameController &&
