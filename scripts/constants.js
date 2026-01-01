@@ -1,12 +1,3 @@
-/*
- * constants.js
- * Purpose: Single source of truth for numbers and small constants used
- * throughout the game (tile sizes, difficulty labels, timings, etc.).
- * Import these values where layout or game rules depend on them to keep
- * behavior consistent and configurable.
- */
-
-// Tile size in pixels (used both by CSS variables and renderer positioning)
 export const tileSize = 80;
 export const boxSize = 72;
 export const targetSize = 56;
@@ -29,9 +20,3 @@ export const movementVectors = [
   { row: 0, col: -1 },
   { row: 0, col: 1 },
 ];
-
-// Notes:
-// - tileSize is used both by the renderer's transform math and by CSS
-//   (via variables) so keep it in sync with the stylesheet.
-// - enemyMoveIntervalMs controls how frequently the enemy attempts a
-//   step; lower values make the enemy more aggressive.

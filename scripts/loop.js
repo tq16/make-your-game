@@ -1,5 +1,3 @@
-// loop.js
-// Provides a simple game loop runner that calls a provided tick function with timestamp and delta.
 export function createGameLoop({ onTick }) {
   let animationFrameId = null;
   let lastFrameTime = 0;
@@ -13,9 +11,6 @@ export function createGameLoop({ onTick }) {
   }
 
   function start() {
-    // Start the RAF loop. We guard so multiple calls to start() don't
-    // create multiple raf chains. The initial requestAnimationFrame sets
-    // `lastFrameTime` to the first timestamp so the first `delta` is sane.
     if (animationFrameId) return;
     animationFrameId = requestAnimationFrame((t) => {
       lastFrameTime = t;

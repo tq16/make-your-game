@@ -1,14 +1,6 @@
-// overlay.js
-// Creates a reusable pause / end overlay. Does not assume any external game state.
-// Usage:
-//   const overlay = createOverlay();
-//   // later: overlay.setHandlers({ onRestart, onHome, onResume, onShow })
-//   overlay.show({ t, m, mMode });
-
 export function createOverlay() {
   const backdrop = document.createElement("div");
   backdrop.id = "gameOverlay";
-  // CSS class applied; styles are located in style.css
   backdrop.classList.add("game-overlay");
 
   const panel = document.createElement("div");
@@ -45,13 +37,9 @@ export function createOverlay() {
   backdrop.appendChild(panel);
   document.body.appendChild(backdrop);
 
-  // Track visible state and current mode. `mode` controls which buttons
-  // are shown; 'pause' includes Resume, while 'end' is a terminal state
-  // (no Resume — player must Restart or go Home).
   let visible = false;
-  let mode = "pause"; // 'pause' shows resume; 'end' hides resume
+  let mode = "pause";
 
-  // handlers are set by the caller; they're optional but will be called when buttons are pressed
   let handlers = {
     onRestart: null,
     onHome: null,

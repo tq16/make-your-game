@@ -1,11 +1,3 @@
-/*
- * main.js
- * Purpose: Application entry point. This file wires together all modules:
- * renderer, input, loop, timer, enemy controller, HUD and game controller.
- * It is intentionally thin aside from wiring and glue logic; the modules
- * themselves contain the implementation details.
- */
-
 import {
   tileSize,
   boxSize,
@@ -54,11 +46,10 @@ const cols = mapLayout[0].length;
 
 const difficultyLabel =
   activeDifficulty.charAt(0).toUpperCase() + activeDifficulty.slice(1);
-  
+
 const levelTimeLimitSeconds =
   difficultyTimeLimits[activeDifficulty] ?? difficultyTimeLimits.easy;
 
-// Sync layout-related CSS variables so sizing and grid templates live in CSS.
 function applySizingCssVars() {
   const root = document.documentElement;
   root.style.setProperty("--tile-size", `${tileSize}px`);
@@ -71,8 +62,7 @@ function applySizingCssVars() {
 applySizingCssVars();
 
 const hud = setupHud(initialLives);
-
-// renderer will create and expose these collections/elements
+hud.renderScore(0);
 let boxes = new Map();
 let targetElements = new Map();
 let targetKeys = new Set();
@@ -82,7 +72,6 @@ let enemyController = null;
 let gameLoopActive = false;
 let playerPortalElement = null;
 
-// Initialize rendering (tiles, boxes, targets, player, enemy)
 const renderer = initRenderer(game, parsedMap);
 boxes = renderer.boxes;
 targetElements = renderer.targetElements;
@@ -97,14 +86,9 @@ let playerCol = parsedMap.playerStart.col;
 
 const overlay = createOverlay();
 
-// Create timer and game controller (handles lives/win/restart)
 const timer = createTimer(levelTimeLimitSeconds, hud);
-// Create the main loop first so it can be passed into the game controller.
-// The loop callback references `enemyController` which we declare above
-// and will assign after we create the game controller (circular wiring).
 const loop = createGameLoop({
   onTick: (timestamp, delta) => {
-    // If an overlay is visible, treat the game as paused (no enemy or timer updates).
     if (
       overlay &&
       typeof overlay.isVisible === "function" &&
@@ -124,10 +108,11 @@ const gameController = createGameController({
   targetKeys,
   renderer,
   hud,
-  loop, // pass the real loop instance so controller can stop/start it
+  loop,
   timer,
   initialLives,
   damageCooldownMs,
+  activeDifficulty,
   getPlayerPos: () => ({ row: playerRow, col: playerCol }),
   setPlayerPos: (r, c) => {
     playerRow = r;
@@ -161,7 +146,6 @@ overlay.setHandlers({
     overlay.hide();
     setTimeout(() => {
       gameController.restartGameSameMap();
-      // Ensure main's input gating is re-enabled after restart
       gameLoopActive = true;
     }, 120);
   },
@@ -180,7 +164,6 @@ overlay.setHandlers({
   },
 });
 
-// Create enemy controller (encapsulates enemy state & movement)
 enemyController = createEnemyController({
   enemyElement: renderer.enemy,
   enemyStart: parsedMap.enemyStart,
@@ -205,8 +188,13 @@ updateTargetVisuals();
 updatePlayerPortalState();
 timer.render(true);
 
-document.addEventListener("keydown", primeAudio, { once: true });
-document.addEventListener("pointerdown", primeAudio, { once: true });
+function startAudioOnce() {
+  primeAudio();
+  ensureBackgroundAudio();
+}
+
+document.addEventListener("keydown", startAudioOnce, { once: true });
+document.addEventListener("pointerdown", startAudioOnce, { once: true });
 
 // Player hit, respawn and lives are handled by gameController
 
@@ -257,7 +245,6 @@ function handleMove(direction) {
   playerRow = nextRow;
   playerCol = nextCol;
   updatePlayerPosition();
-  // Check immediate collision: if player moves into enemy's tile, count a hit
   try {
     const enemyPosNow = enemyController?.getPosition?.() ?? {
       row: null,
@@ -275,13 +262,11 @@ function handleMove(direction) {
   } catch (e) {
     console.warn("collision check failed:", e);
   }
-  // player-enemy collisions are handled inside the enemy controller
   updateTargetVisuals();
   updatePlayerPortalState();
   gameController.checkWinCondition();
+  gameController.handleBoxDelivery();
 }
-
-// Box delivery checks handled by gameController when needed
 
 function updateTargetVisuals() {
   targetElements.forEach((element, key) => {
@@ -301,18 +286,9 @@ function updatePlayerPortalState() {
   );
 }
 
-// Win checking handled by gameController
-
-// Timer is handled by timer.js
-
-// Restart the current map in-place without selecting a new random map.
-// Restart handled by gameController.restartGameSameMap
-
-// wire timer expiry to stop loop and navigate back
 timer.setOnExpire(() => {
   loop.stop();
   gameLoopActive = false;
-  // show end overlay for time expiry
   setTimeout(() => {
     overlay.show({
       t: "Time's up!",
@@ -324,7 +300,6 @@ timer.setOnExpire(() => {
 
 loop.start();
 gameLoopActive = true;
-ensureBackgroundAudio();
 
 // Restart the game when the player presses 'R' or 'r'.
 // Attach centralized input handlers (movement + restart)

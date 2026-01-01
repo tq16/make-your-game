@@ -1,11 +1,4 @@
-import {
-  ensureBackgroundAudio,
-  primeAudio,
-  playClickSound,
-} from "./audio.js";
-
-// `home.js` handles the difficulty selection screen and relies on shared
-// audio helpers from audio.js so sound behavior matches the game screen.
+import { ensureBackgroundAudio, primeAudio, playClickSound } from "./audio.js";
 
 const difficultyButtons = document.querySelectorAll("[data-difficulty]");
 

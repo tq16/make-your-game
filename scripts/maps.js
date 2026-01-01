@@ -1,10 +1,3 @@
-/*
- * maps.js
- * Purpose: Declare level map layouts and provide a small parser that turns
- * textual map rows into a structured data object used by the renderer and
- * game controller (box positions, player start, targets, enemy start, etc.).
- */
-
 export const mapSets = {
   easy: [
     [
@@ -130,33 +123,25 @@ export function parseMapLayout(layoutRows) {
       .map((char, colIndex) => {
         switch (char) {
           case "#":
-            // Wall tile — keep as-is in the base layout
             return "#";
           case "B":
-            // Box: record its logical position and mark the base as floor
             data.boxes.push({ row: rowIndex, col: colIndex });
             return ".";
           case "T":
-            // Target (portal receiver)
             data.targets.push({ row: rowIndex, col: colIndex });
             return ".";
           case "P":
-            // Player starting location
             data.playerStart = { row: rowIndex, col: colIndex };
             return ".";
           case "X":
-            // Explicit portal exit location
             data.playerPortal = { row: rowIndex, col: colIndex };
             return ".";
           case "E":
-            // Enemy start; multiple 'E' could exist but we only take the
-            // first so maps can optionally include extra markers.
             if (!data.enemyStart) {
               data.enemyStart = { row: rowIndex, col: colIndex };
             }
             return ".";
           default:
-            // Treat any other character as floor
             return ".";
         }
       })

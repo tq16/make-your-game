@@ -1,20 +1,13 @@
 import { tileSize, boxSize, targetSize, exitPortalSize } from "./constants.js";
 
-// STRICT 3-LAYER RENDERER
-// Layer 1: Tiles (background) - z-index: 0
-// Layer 2: All gameplay elements - z-index: 1 (order controlled by DOM insertion order)
-// Layer 3: HUD - z-index: 10 (handled in HTML, not here)
 export function initRenderer(gameElement, parsedMap) {
   const mapLayout = parsedMap.baseLayout;
 
-  // Clear any existing content to prevent layer buildup
-  gameElement.innerHTML = '';
+  gameElement.innerHTML = "";
 
-  // === LAYER 1: TILES (Background Grid) ===
   const tilesLayer = document.createElement("div");
   tilesLayer.classList.add("layer", "tiles-layer", "absolute-fill");
 
-  // === LAYER 2: GAMEPLAY (All Game Elements) ===
   const gameplayLayer = document.createElement("div");
   gameplayLayer.classList.add("layer", "gameplay-layer", "absolute-fill");
 
@@ -23,7 +16,6 @@ export function initRenderer(gameElement, parsedMap) {
     gameElement.classList.add("relative-parent");
   }
 
-  // Append only 2 layers (Layer 3 is HUD in HTML)
   gameElement.appendChild(tilesLayer);
   gameElement.appendChild(gameplayLayer);
 
@@ -41,8 +33,7 @@ export function initRenderer(gameElement, parsedMap) {
   });
 
   // === POPULATE LAYER 2: All gameplay elements in order ===
-  
-  // 1. Targets (Portal Receivers)
+
   const targetElements = new Map();
   parsedMap.targets.forEach(({ row, col }) => {
     const key = `${row},${col}`;
@@ -69,7 +60,6 @@ export function initRenderer(gameElement, parsedMap) {
     gameplayLayer.appendChild(playerPortalElement);
   }
 
-  // 3. Boxes
   const boxes = new Map();
   parsedMap.boxes.forEach(({ row, col }) => {
     const box = document.createElement("img");
@@ -81,7 +71,6 @@ export function initRenderer(gameElement, parsedMap) {
     gameplayLayer.appendChild(box);
   });
 
-  // 4. Enemy
   let enemy = null;
   if (parsedMap.enemyStart?.row != null && parsedMap.enemyStart?.col != null) {
     enemy = document.createElement("img");
@@ -92,7 +81,6 @@ export function initRenderer(gameElement, parsedMap) {
     positionElement(enemy, parsedMap.enemyStart.row, parsedMap.enemyStart.col);
   }
 
-  // 5. Player
   const player = document.createElement("img");
   player.src = "./assets/images/player.png";
   player.id = "player";

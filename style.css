@@ -1,11 +1,71 @@
 /* ===== CSS Variables ===== */
 :root {
+  /* Layout */
   --tile-size: 80px;
   --box-size: 80px;
   --target-size: 50px;
   --exit-portal-size: 50px;
   --game-cols: 0;
   --game-rows: 0;
+
+  /* Colors - Background */
+  --bg-dark-1: #0a0a0a;
+  --bg-dark-2: #1a1a2e;
+  --bg-dark-3: #16213e;
+  --bg-dark-panel: rgba(20, 20, 30, 0.85);
+  --bg-dark-overlay: rgba(20, 20, 30, 0.95);
+  --bg-game: #0f0f1a;
+  --bg-floor: #1a1a28;
+
+  /* Colors - Text */
+  --text-primary: #f5f5f5;
+  --text-secondary: #e2e8f0;
+  --text-tertiary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-white: #fff;
+
+  /* Colors - Accents */
+  --accent-blue: #60a5fa;
+  --accent-purple: #a78bfa;
+  --accent-pink: #ec4899;
+  --accent-cyan: #34d399;
+  --accent-green: #10b981;
+
+  /* Colors - Buttons */
+  --btn-easy-1: #10b981;
+  --btn-easy-2: #34d399;
+  --btn-normal-1: #3b82f6;
+  --btn-normal-2: #8b5cf6;
+  --btn-hard-1: #ef4444;
+  --btn-hard-2: #f97316;
+
+  /* Colors - Walls */
+  --wall-1: #2d3748;
+  --wall-2: #1a202c;
+  --wall-border: #4a5568;
+
+  /* Colors - Borders & UI */
+  --border-color: rgba(100, 150, 255, 0.2);
+  --border-color-strong: rgba(100, 150, 255, 0.4);
+  --border-color-secondary: rgba(100, 150, 255, 0.3);
+  --btn-secondary-bg: rgba(100, 150, 255, 0.15);
+  --btn-secondary-border: rgba(100, 150, 255, 0.3);
+
+  /* Colors - Overlay */
+  --overlay-bg: rgba(0, 0, 0, 0.75);
+  --overlay-btn-bg: rgba(59, 130, 246, 0.14);
+  --overlay-btn-border: rgba(96, 165, 250, 0.35);
+  --overlay-btn-primary-bg: rgba(59, 130, 246, 0.1);
+  --overlay-btn-primary-border: rgba(96, 165, 250, 0.25);
+
+  /* Colors - Portal & Target */
+  --portal-blue-bright: rgba(96, 165, 250, 0.8);
+  --portal-blue-mid: rgba(59, 130, 246, 0.3);
+  --portal-green-bright: rgba(52, 211, 153, 0.9);
+  --portal-green-mid: rgba(16, 185, 129, 0.4);
+  --portal-green-mid-active: rgba(16, 185, 129, 0.5);
+  --portal-pink: rgba(236, 72, 153, 0.7);
+  --portal-purple: rgba(168, 85, 247, 0.3);
 }
 
 /* ===== General Reset ===== */
@@ -17,13 +77,13 @@
 
 /* ===== Page Layout ===== */
 body {
-  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+  background: linear-gradient(135deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 50%, var(--bg-dark-3) 100%);
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
   font-family: "Poppins", sans-serif;
-  color: #f5f5f5;
+  color: var(--text-primary);
   padding: 32px 16px;
 }
 
@@ -41,8 +101,8 @@ body {
 }
 
 .panel {
-  background: rgba(20, 20, 30, 0.85);
-  border: 1px solid rgba(100, 150, 255, 0.2);
+  background: var(--bg-dark-panel);
+  border: 1px solid var(--border-color);
   border-radius: 20px;
   padding: 40px;
   /* NO box-shadow - creates extra layer */
@@ -53,7 +113,7 @@ body {
   letter-spacing: 6px;
   text-align: center;
   margin-bottom: 16px;
-  background: linear-gradient(135deg, #60a5fa, #a78bfa, #ec4899);
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -62,7 +122,7 @@ body {
 .tagline {
   text-align: center;
   font-size: 1.15rem;
-  color: #cbd5e1;
+  color: var(--text-tertiary);
   margin-bottom: 40px;
 }
 
@@ -77,7 +137,7 @@ body {
 
 .cta__label {
   font-size: 1.05rem;
-  color: #e2e8f0;
+  color: var(--text-secondary);
   letter-spacing: 0.5px;
 }
 
@@ -111,42 +171,42 @@ button.difficulty {
 }
 
 button.difficulty[data-difficulty="easy"] {
-  background: linear-gradient(135deg, #10b981, #34d399);
-  color: #fff;
+  background: linear-gradient(135deg, var(--btn-easy-1), var(--btn-easy-2));
+  color: var(--text-white);
 }
 
 button.difficulty[data-difficulty="normal"] {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  color: #fff;
+  background: linear-gradient(135deg, var(--btn-normal-1), var(--btn-normal-2));
+  color: var(--text-white);
 }
 
 button.difficulty[data-difficulty="hard"] {
-  background: linear-gradient(135deg, #ef4444, #f97316);
-  color: #fff;
+  background: linear-gradient(135deg, var(--btn-hard-1), var(--btn-hard-2));
+  color: var(--text-white);
 }
 
 button.secondary {
-  background: rgba(100, 150, 255, 0.15);
-  color: #f5f5f5;
-  border: 1px solid rgba(100, 150, 255, 0.3);
+  background: var(--btn-secondary-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--btn-secondary-border);
 }
 
 .details h2 {
   font-size: 1.5rem;
   margin-bottom: 16px;
-  color: #e2e8f0;
+  color: var(--text-secondary);
 }
 
 .details ul {
   list-style: none;
   padding-left: 0;
-  color: #cbd5e1;
+  color: var(--text-tertiary);
   line-height: 2;
 }
 
 .details ul li::before {
   content: "▸ ";
-  color: #60a5fa;
+  color: var(--accent-blue);
   font-weight: bold;
   margin-right: 8px;
 }
@@ -194,8 +254,8 @@ button.secondary {
 #game {
   position: relative;
   display: grid;
-  border: 3px solid rgba(100, 150, 255, 0.4);
-  background: #0f0f1a;
+  border: 3px solid var(--border-color-strong);
+  background: var(--bg-game);
   overflow: hidden;
   margin: 0;
   width: calc(var(--game-cols) * var(--tile-size));
@@ -231,12 +291,12 @@ button.secondary {
 }
 
 .tile.floor {
-  background: #1a1a28;
+  background: var(--bg-floor);
 }
 
 .tile.wall {
-  background: linear-gradient(135deg, #2d3748, #1a202c);
-  border: 2px solid #4a5568;
+  background: linear-gradient(135deg, var(--wall-1), var(--wall-2));
+  border: 2px solid var(--wall-border);
 }
 
 /* ===== LAYER 2: Gameplay Elements ===== */
@@ -268,8 +328,8 @@ button.secondary {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(96, 165, 250, 0.8) 0%,
-    rgba(59, 130, 246, 0.3) 50%,
+    var(--portal-blue-bright) 0%,
+    var(--portal-blue-mid) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -278,8 +338,8 @@ button.secondary {
 .portal-target.filled {
   background: radial-gradient(
     circle,
-    rgba(52, 211, 153, 0.9) 0%,
-    rgba(16, 185, 129, 0.4) 50%,
+    var(--portal-green-bright) 0%,
+    var(--portal-green-mid) 50%,
     transparent 100%
   );
 }
@@ -291,8 +351,8 @@ button.secondary {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(236, 72, 153, 0.7) 0%,
-    rgba(168, 85, 247, 0.3) 50%,
+    var(--portal-pink) 0%,
+    var(--portal-purple) 50%,
     transparent 100%
   );
   pointer-events: none;
@@ -303,8 +363,8 @@ button.secondary {
   opacity: 1;
   background: radial-gradient(
     circle,
-    rgba(52, 211, 153, 0.9) 0%,
-    rgba(16, 185, 129, 0.5) 50%,
+    var(--portal-green-bright) 0%,
+    var(--portal-green-mid-active) 50%,
     transparent 100%
   );
 }
@@ -337,7 +397,7 @@ button.secondary {
 #timerHud {
   padding: 10px 24px;
   border-radius: 20px;
-  border: 1px solid rgba(100, 150, 255, 0.3);
+  border: 1px solid var(--border-color-secondary);
   background: rgba(15, 23, 42, 0.85);
   text-transform: uppercase;
   min-width: 140px;
@@ -352,14 +412,14 @@ button.secondary {
 #timerHud .timer-label {
   font-size: 0.7rem;
   letter-spacing: 1.5px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 #timerHud .timer-primary {
   font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #f1f5f9;
+  color: var(--text-primary);
 }
 
 #livesHud {
@@ -384,7 +444,7 @@ button.secondary {
 #gameOverlay.game-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--overlay-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -403,9 +463,9 @@ button.secondary {
   max-width: 560px;
   padding: 32px;
   border-radius: 20px;
-  background: rgba(20, 20, 30, 0.95);
-  border: 1px solid rgba(100, 150, 255, 0.3);
-  color: #fff;
+  background: var(--bg-dark-overlay);
+  border: 1px solid var(--border-color-secondary);
+  color: var(--text-white);
   text-align: center;
   /* NO box-shadow - might create extra layer */
 }
@@ -413,7 +473,7 @@ button.secondary {
 #overlayTitle {
   margin: 0 0 12px 0;
   font-size: 2rem;
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -421,7 +481,7 @@ button.secondary {
 
 #overlayMessage {
   margin: 0 0 24px 0;
-  color: #cbd5e1;
+  color: var(--text-tertiary);
   font-size: 1.1rem;
 }
 
@@ -436,21 +496,21 @@ button.secondary {
 }
 
 .overlay-buttons button {
-  background: rgba(59, 130, 246, 0.14);
-  color: #e2e8f0;
-  border: 1px solid rgba(96, 165, 250, 0.35);
+  background: var(--overlay-btn-bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--overlay-btn-border);
 }
 
 .overlay-buttons button.primary {
-  background: rgba(59, 130, 246, 0.1);
-  color: #e2e8f0;
-  border: 1px solid rgba(96, 165, 250, 0.25);
+  background: var(--overlay-btn-primary-bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--overlay-btn-primary-border);
 }
 
 .overlay-buttons button.secondary {
-  background: rgba(59, 130, 246, 0.1);
-  color: #e2e8f0;
-  border: 1px solid rgba(96, 165, 250, 0.25);
+  background: var(--overlay-btn-primary-bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--overlay-btn-primary-border);
 }
 
 /* ===== Responsive ===== */
@@ -465,4 +525,35 @@ button.secondary {
   .title {
     font-size: 2.2rem;
   }
+}
+
+/* ===== Score HUD ===== */
+#scoreHud {
+  padding: 10px 24px;
+  border-radius: 20px;
+  border: 1px solid var(--color-border-secondary);
+  background: var(--color-bg-hud);
+  min-width: 140px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  text-transform: uppercase;
+}
+
+/* Label */
+#scoreHud .score-label {
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  color: var(--color-text-dim);
+}
+
+/* Value */
+#scoreHud .score-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--color-text-secondary);
 }

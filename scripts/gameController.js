@@ -1,13 +1,3 @@
-/*
- * gameController.js
- * Purpose: Coordinate high-level game state: lives, respawning, win/lose
- * detection and level restart. The controller receives references to the
- * renderer, loop, timer and other helpers so it can reset them when needed.
- * Exports: createGameController({ ... }) -> { handlePlayerHit, checkWinCondition, restartGameSameMap, ... }
- */
-
-// Positional keys are encoded inline as `${row},${col}` strings now.
-
 export function createGameController({
   parsedMap,
   mapLayout,
@@ -20,6 +10,7 @@ export function createGameController({
   timer,
   initialLives,
   damageCooldownMs,
+  activeDifficulty,
   getPlayerPos,
   setPlayerPos,
   updateTargetVisuals,
@@ -29,6 +20,24 @@ export function createGameController({
 }) {
   let lives = initialLives;
   let canTakeDamage = true;
+  let score = 0;
+  const deliveredTargets = new Set();
+
+  function handleBoxDelivery() {
+    for (const key of targetKeys) {
+      if (boxes.has(key) && !deliveredTargets.has(key)) {
+        deliveredTargets.add(key);
+        updateScore(30); // ← box score
+      }
+    }
+  }
+
+  function updateScore(amount) {
+    score = Math.max(0, score + amount);
+    if (hud && typeof hud.renderScore === "function") {
+      hud.renderScore(score);
+    }
+  }
 
   function renderLives() {
     // Delegate to HUD to render the current number of lives. HUD is
@@ -98,7 +107,7 @@ export function createGameController({
     canTakeDamage = false;
     lives = Math.max(0, lives - 1);
     renderLives();
-
+    updateScore(-15);
     if (lives <= 0) {
       // On zero lives: stop the loop and notify the host (usually main)
       // to present a game-over UI. The controller does not navigate away
@@ -116,9 +125,14 @@ export function createGameController({
   }
 
   function areBoxesDelivered() {
-    if (targetKeys.size === 0) return boxes.size === 0;
-    for (const key of targetKeys) if (!boxes.has(key)) return false;
-    return true;
+    let delivered = true;
+    for (const key of targetKeys) {
+      if (!boxes.has(key)) {
+        delivered = false;
+        break;
+      }
+    }
+    return delivered;
   }
 
   function checkWinCondition() {
@@ -134,6 +148,14 @@ export function createGameController({
       playerPos.col === parsedMap.playerPortal.col;
     if (!onPortal) return;
     loop.stop();
+    if (activeDifficulty !== "easy") {
+      const remainingSeconds = Math.floor(timer.getRemaining() / 1000);
+      if (activeDifficulty === "normal") {
+        updateScore(remainingSeconds * 2);
+      } else if (activeDifficulty === "hard") {
+        updateScore(remainingSeconds * 3);
+      }
+    }
     if (typeof onWin === "function") onWin();
   }
 
@@ -143,6 +165,9 @@ export function createGameController({
   }
 
   function restartGameSameMap() {
+    score = 0;
+    hud.renderScore(score);
+
     loop.stop();
     // Reset basic state
     lives = initialLives;
@@ -187,5 +212,6 @@ export function createGameController({
     restartGameSameMap,
     setEnemyController,
     renderLives,
+    handleBoxDelivery,
   };
 }

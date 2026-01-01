@@ -1,17 +1,3 @@
-/*
- * enemy.js
- * Purpose: Encapsulate enemy state and movement strategies. This module
- * exposes a factory `createEnemyController` that the main loop calls every
- * tick (via handleEnemyStep) to advance the enemy. The controller provides
- * methods to reset position and expose the current location.
- */
-
-// Note: the project previously used a posKey utility to encode
-// coordinates as strings. We now inline `${row},${col}` where needed.
-
-// Enemy controller encapsulates enemy position and movement strategy.
-// It hides pathfinding and movement policy details and only exposes a
-// small public API used by the game loop and controller.
 export function createEnemyController({
   enemyElement,
   enemyStart,
@@ -36,9 +22,6 @@ export function createEnemyController({
       col >= mapLayout[0].length;
     if (outOfBounds) return true;
     if (mapLayout[row][col] === "#") return true;
-    // A tile is considered blocked for the enemy if it contains a wall
-    // or a box (boxes are obstacles). `boxesHasKey` is provided by main
-    // to allow the enemy to query the current dynamic box positions.
     if (boxesHasKey(`${row},${col}`)) return true;
     return false;
   }
@@ -72,15 +55,11 @@ export function createEnemyController({
     const targetKey = `${targetRow},${targetCol}`;
     if (startKey === targetKey) return null;
 
-    // Breadth-first search from the enemy's position to the player's
-    // position. We record parent pointers so that when we reach the
-    // player we can walk the parent chain back to find the first step.
     const queue = [{ row: startRow, col: startCol }];
     const visited = new Set([startKey]);
     const parents = new Map();
     let foundKey = null;
 
-    // Standard BFS with early exit when we encounter the target cell.
     outerLoop: while (queue.length > 0) {
       const current = queue.shift();
       for (const dir of movementVectors) {
@@ -90,8 +69,6 @@ export function createEnemyController({
         if (visited.has(key)) continue;
         if (isEnemyDestinationBlocked(nextRow, nextCol)) continue;
         visited.add(key);
-        // Parent pointer stored as "r,c" string; we inline the same
-        // encoding here instead of calling an extra helper.
         parents.set(key, `${current.row},${current.col}`);
         if (key === targetKey) {
           foundKey = key;
@@ -101,13 +78,8 @@ export function createEnemyController({
       }
     }
 
-    // If BFS failed to reach the player, return null so callers can fall
-    // back to simpler movement heuristics.
     if (!foundKey) return null;
 
-    // Walk parent pointers from the player's cell back to the start so
-    // we can determine which adjacent cell is the first step toward the
-    // player.
     let stepKey = foundKey;
     let parentKey = parents.get(stepKey);
     while (parentKey && parentKey !== startKey) {
