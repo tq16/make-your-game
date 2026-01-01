@@ -1,6 +1,4 @@
-/* ===== CSS Variables ===== */
 :root {
-  /* Layout */
   --tile-size: 80px;
   --box-size: 80px;
   --target-size: 50px;
@@ -8,76 +6,66 @@
   --game-cols: 0;
   --game-rows: 0;
 
-  /* Colors - Background */
-  --bg-dark-1: #0a0a0a;
-  --bg-dark-2: #1a1a2e;
-  --bg-dark-3: #16213e;
-  --bg-dark-panel: rgba(20, 20, 30, 0.85);
-  --bg-dark-overlay: rgba(20, 20, 30, 0.95);
-  --bg-game: #0f0f1a;
-  --bg-floor: #1a1a28;
+  --bg-dark-1: #0a1929;
+  --bg-dark-2: #132f4c;
+  --bg-dark-3: #0d1f2d;
+  --bg-dark-panel: rgba(19, 47, 76, 0.92);
+  --bg-dark-overlay: rgba(10, 25, 41, 0.95);
+  --bg-game: #0f242f;
+  --bg-floor: #14313d;
 
-  /* Colors - Text */
-  --text-primary: #f5f5f5;
-  --text-secondary: #e2e8f0;
-  --text-tertiary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-primary: #c5e1e6;
+  --text-secondary: #b5d9e0;
+  --text-tertiary: #94adb6;
+  --text-muted: #6b8a96;
   --text-white: #fff;
 
-  /* Colors - Accents */
-  --accent-blue: #60a5fa;
-  --accent-purple: #a78bfa;
+  --accent-blue: #3b82f6;
+  --accent-purple: #8b5cf6;
   --accent-pink: #ec4899;
-  --accent-cyan: #34d399;
+  --accent-cyan: #06b6d4;
   --accent-green: #10b981;
 
-  /* Colors - Buttons */
   --btn-easy-1: #10b981;
-  --btn-easy-2: #34d399;
+  --btn-easy-2: #059669;
   --btn-normal-1: #3b82f6;
-  --btn-normal-2: #8b5cf6;
-  --btn-hard-1: #ef4444;
-  --btn-hard-2: #f97316;
+  --btn-normal-2: #1d4ed8;
+  --btn-hard-1: #ec4899;
+  --btn-hard-2: #db2777;
 
-  /* Colors - Walls */
-  --wall-1: #2d3748;
-  --wall-2: #1a202c;
-  --wall-border: #4a5568;
+  --wall-1: #132f4c;
+  --wall-2: #0d1f2d;
+  --wall-border: #3b82f6;
 
-  /* Colors - Borders & UI */
-  --border-color: rgba(100, 150, 255, 0.2);
-  --border-color-strong: rgba(100, 150, 255, 0.4);
-  --border-color-secondary: rgba(100, 150, 255, 0.3);
-  --btn-secondary-bg: rgba(100, 150, 255, 0.15);
-  --btn-secondary-border: rgba(100, 150, 255, 0.3);
+  --border-color: rgba(59, 130, 246, 0.2);
+  --border-color-strong: rgba(59, 130, 246, 0.4);
+  --border-color-secondary: rgba(16, 185, 129, 0.3);
+  --btn-secondary-bg: rgba(59, 130, 246, 0.12);
+  --btn-secondary-border: rgba(59, 130, 246, 0.3);
 
-  /* Colors - Overlay */
-  --overlay-bg: rgba(0, 0, 0, 0.75);
-  --overlay-btn-bg: rgba(59, 130, 246, 0.14);
-  --overlay-btn-border: rgba(96, 165, 250, 0.35);
-  --overlay-btn-primary-bg: rgba(59, 130, 246, 0.1);
-  --overlay-btn-primary-border: rgba(96, 165, 250, 0.25);
+  --overlay-bg: rgba(10, 25, 41, 0.88);
+  --overlay-btn-bg: rgba(59, 130, 246, 0.15);
+  --overlay-btn-border: rgba(59, 130, 246, 0.4);
+  --overlay-btn-primary-bg: rgba(59, 130, 246, 0.2);
+  --overlay-btn-primary-border: rgba(59, 130, 246, 0.5);
 
-  /* Colors - Portal & Target */
-  --portal-blue-bright: rgba(96, 165, 250, 0.8);
-  --portal-blue-mid: rgba(59, 130, 246, 0.3);
-  --portal-green-bright: rgba(52, 211, 153, 0.9);
+  --portal-blue-bright: rgba(59, 130, 246, 0.85);
+  --portal-blue-mid: rgba(59, 130, 246, 0.35);
+  --portal-green-bright: rgba(16, 185, 129, 0.9);
   --portal-green-mid: rgba(16, 185, 129, 0.4);
-  --portal-green-mid-active: rgba(16, 185, 129, 0.5);
-  --portal-pink: rgba(236, 72, 153, 0.7);
-  --portal-purple: rgba(168, 85, 247, 0.3);
+  --portal-green-mid-active: rgba(5, 150, 105, 0.6);
+  --portal-pink: rgba(236, 72, 153, 0.75);
+  --portal-purple: rgba(139, 92, 246, 0.35);
 }
 
-/* ===== General Reset ===== */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-/* ===== Page Layout ===== */
 body {
-  background: linear-gradient(135deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 50%, var(--bg-dark-3) 100%);
+  background: linear-gradient(135deg, #0a1929 0%, #132f4c 50%, #0d1f2d 100%);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -155,12 +143,10 @@ button {
   border-radius: 12px;
   border: none;
   cursor: pointer;
-  /* NO transition - creates extra layers */
   font-weight: 600;
 }
 
 button:hover {
-  /* NO transform - creates extra layers */
   opacity: 0.9;
 }
 
@@ -215,7 +201,6 @@ button.secondary {
   display: none;
 }
 
-/* ===== Utility Classes ===== */
 .absolute-fill {
   position: absolute;
   left: 0;
@@ -250,20 +235,18 @@ button.secondary {
   pointer-events: none;
 }
 
-/* ===== Game Container ===== */
 #game {
   position: relative;
   display: grid;
-  border: 3px solid var(--border-color-strong);
-  background: var(--bg-game);
+  background: linear-gradient(135deg, #14313d 0%, #0f242f 100%);
   overflow: hidden;
   margin: 0;
   width: calc(var(--game-cols) * var(--tile-size));
   height: calc(var(--game-rows) * var(--tile-size));
   grid-template-columns: repeat(var(--game-cols), var(--tile-size));
   grid-template-rows: repeat(var(--game-rows), var(--tile-size));
-  /* NO box-shadow - creates extra layer */
   border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.15);
 }
 
 .panel#gameScreen {
@@ -291,15 +274,13 @@ button.secondary {
 }
 
 .tile.floor {
-  background: var(--bg-floor);
+  background: #1f3550;
 }
 
 .tile.wall {
   background: linear-gradient(135deg, var(--wall-1), var(--wall-2));
-  border: 2px solid var(--wall-border);
 }
 
-/* ===== LAYER 2: Gameplay Elements ===== */
 .gameplay-layer {
   pointer-events: none;
 }
@@ -379,7 +360,6 @@ button.secondary {
   justify-content: space-between;
   align-items: center;
   pointer-events: none;
-  /* Force into same layer as overlay */
 }
 
 .topbar button {
@@ -391,7 +371,6 @@ button.secondary {
   align-items: center;
   gap: 20px;
   pointer-events: auto;
-  /* Remove any isolation */
 }
 
 #timerHud {
@@ -405,8 +384,6 @@ button.secondary {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  /* NO backdrop-filter - creates extra layer */
-  /* NO box-shadow - creates extra layer */
 }
 
 #timerHud .timer-label {
@@ -436,8 +413,6 @@ button.secondary {
 
 #livesHud .heart.lost {
   opacity: 0.25;
-  /* Use CSS filter instead of inline - but no filter to avoid layers */
-  /* Just use opacity for lost state */
 }
 
 /* ===== Overlay (Pause/Win/Lose) ===== */
@@ -450,7 +425,6 @@ button.secondary {
   justify-content: center;
   visibility: hidden;
   opacity: 0;
-  /* NO transition - creates extra layers during animation */
 }
 
 #gameOverlay.game-overlay.visible {
@@ -467,7 +441,6 @@ button.secondary {
   border: 1px solid var(--border-color-secondary);
   color: var(--text-white);
   text-align: center;
-  /* NO box-shadow - might create extra layer */
 }
 
 #overlayTitle {
