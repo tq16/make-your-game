@@ -38,11 +38,12 @@ export function setupHud(initialLives) {
     const gameScore = document.createElement("img");
     gameScore.src = "./assets/images/IDK.png";
     gameScore.alt = "Score";
-    currentScore = score;
+    currentScore = score;    
     scoreHud.innerHTML = `
       <span class="score-label">Score</span>
       <span class="score-value">${score}</span>
     `;
+    // scoreHud.appendChild(gameScore);
   }
 
   return {

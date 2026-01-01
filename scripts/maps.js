@@ -137,9 +137,9 @@ export function parseMapLayout(layoutRows) {
             data.playerPortal = { row: rowIndex, col: colIndex };
             return ".";
           case "E":
-            if (!data.enemyStart) {
+            // if (!data.enemyStart) {
               data.enemyStart = { row: rowIndex, col: colIndex };
-            }
+            // }
             return ".";
           default:
             return ".";
@@ -148,7 +148,7 @@ export function parseMapLayout(layoutRows) {
       .join("");
     data.baseLayout.push(normalized);
   });
-
+  
   if (!data.playerStart) {
     data.playerStart = data.playerPortal ?? findFirstWalkable(data.baseLayout);
   }
@@ -160,8 +160,8 @@ export function parseMapLayout(layoutRows) {
 }
 
 function findFirstWalkable(layout) {
-  for (let row = 0; row < layout.length; row += 1) {
-    for (let col = 0; col < layout[row].length; col += 1) {
+  for (let row = 0; row < layout.length; row++) {
+    for (let col = 0; col < layout[row].length; col++) {
       if (layout[row][col] !== "#") {
         return { row, col };
       }

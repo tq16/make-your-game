@@ -43,15 +43,17 @@ const mapLayout = parsedMap.baseLayout;
 
 const rows = mapLayout.length;
 const cols = mapLayout[0].length;
+console.log(activeDifficulty);
 
 const difficultyLabel =
   activeDifficulty.charAt(0).toUpperCase() + activeDifficulty.slice(1);
+console.log(difficultyLabel);
 
 const levelTimeLimitSeconds =
   difficultyTimeLimits[activeDifficulty] ?? difficultyTimeLimits.easy;
 
 function applySizingCssVars() {
-  const root = document.documentElement;
+  const root = document.documentElement;  
   root.style.setProperty("--tile-size", `${tileSize}px`);
   root.style.setProperty("--box-size", `${boxSize}px`);
   root.style.setProperty("--target-size", `${targetSize}px`);

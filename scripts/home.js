@@ -1,7 +1,7 @@
 import { ensureBackgroundAudio, primeAudio, playClickSound } from "./audio.js";
 
 const difficultyButtons = document.querySelectorAll("[data-difficulty]");
-
+primeAudio();
 document.addEventListener("pointerdown", primeAudio, { once: true });
 document.addEventListener("keydown", primeAudio, { once: true });
 
