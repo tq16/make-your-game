@@ -5,21 +5,12 @@ export function initRenderer(gameElement, parsedMap) {
 
   gameElement.innerHTML = "";
 
-  const tilesLayer = document.createElement("div");
-  tilesLayer.classList.add("layer", "tiles-layer", "absolute-fill");
-
-  const gameplayLayer = document.createElement("div");
-  gameplayLayer.classList.add("layer", "gameplay-layer", "absolute-fill");
-
   // Ensure gameElement is positioned for absolute children
   if (!gameElement.classList.contains("relative-parent")) {
     gameElement.classList.add("relative-parent");
   }
 
-  gameElement.appendChild(tilesLayer);
-  gameElement.appendChild(gameplayLayer);
-
-  // === POPULATE LAYER 1: Tiles ===
+  // === POPULATE Tiles directly on game element (no separate layer) ===
   mapLayout.forEach((row, rowIndex) => {
     [...row].forEach((cell, colIndex) => {
       const tile = document.createElement("div");
@@ -28,11 +19,11 @@ export function initRenderer(gameElement, parsedMap) {
       tile.dataset.col = colIndex;
       const isWall = cell === "#";
       tile.classList.add(isWall ? "wall" : "floor");
-      tilesLayer.appendChild(tile);
+      gameElement.appendChild(tile);
     });
   });
 
-  // === POPULATE LAYER 2: All gameplay elements in order ===
+  // === POPULATE gameplay elements directly on game element ===
 
   const targetElements = new Map();
   parsedMap.targets.forEach(({ row, col }) => {
@@ -41,7 +32,7 @@ export function initRenderer(gameElement, parsedMap) {
     portal.classList.add("portal-target", "target-size");
     positionElement(portal, row, col, targetSize);
     targetElements.set(key, portal);
-    gameplayLayer.appendChild(portal);
+    gameElement.appendChild(portal);
   });
 
   // 2. Player Exit Portal
@@ -57,7 +48,7 @@ export function initRenderer(gameElement, parsedMap) {
       playerPortal.col,
       exitPortalSize
     );
-    gameplayLayer.appendChild(playerPortalElement);
+    gameElement.appendChild(playerPortalElement);
   }
 
   const boxes = new Map();
@@ -68,7 +59,7 @@ export function initRenderer(gameElement, parsedMap) {
     box.draggable = false;
     positionElement(box, row, col, boxSize);
     boxes.set(`${row},${col}`, box);
-    gameplayLayer.appendChild(box);
+    gameElement.appendChild(box);
   });
 
   let enemy = null;
@@ -77,7 +68,7 @@ export function initRenderer(gameElement, parsedMap) {
     enemy.src = "./assets/images/enemy.png";
     enemy.id = "enemy";
     enemy.classList.add("enemy", "absolute-entity");
-    gameplayLayer.appendChild(enemy);
+    gameElement.appendChild(enemy);
     positionElement(enemy, parsedMap.enemyStart.row, parsedMap.enemyStart.col);
   }
 
@@ -86,7 +77,7 @@ export function initRenderer(gameElement, parsedMap) {
   player.id = "player";
   player.classList.add("absolute-entity");
   player.draggable = false;
-  gameplayLayer.appendChild(player);
+  gameElement.appendChild(player);
   positionElement(player, parsedMap.playerStart.row, parsedMap.playerStart.col);
 
   // Position elements using CSS transforms
@@ -114,7 +105,7 @@ export function initRenderer(gameElement, parsedMap) {
       box.draggable = false;
       positionElement(box, row, col, boxSize);
       boxes.set(`${row},${col}`, box);
-      gameplayLayer.appendChild(box);
+      gameElement.appendChild(box);
     });
   }
 

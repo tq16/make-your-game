@@ -35,7 +35,14 @@ export function createOverlay() {
   panel.appendChild(message);
   panel.appendChild(buttons);
   backdrop.appendChild(panel);
-  document.body.appendChild(backdrop);
+
+  // Append to hud-layer to keep all UI in single compositing layer
+  const hudLayer = document.getElementById("hud-layer");
+  if (hudLayer) {
+    hudLayer.appendChild(backdrop);
+  } else {
+    document.body.appendChild(backdrop);
+  }
 
   let visible = false;
   let mode = "pause";

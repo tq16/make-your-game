@@ -6,60 +6,69 @@
   --game-cols: 0;
   --game-rows: 0;
 
-  --bg-dark-1: #0a1929;
-  --bg-dark-2: #132f4c;
-  --bg-dark-3: #0d1f2d;
-  --bg-dark-panel: rgba(19, 47, 76, 0.92);
-  --bg-dark-overlay: rgba(10, 25, 41, 0.95);
-  --bg-game: #0f242f;
-  --bg-floor: #14313d;
+  /* Background colors - softer, warmer dark tones */
+  --bg-dark-1: #1a1a2e;
+  --bg-dark-2: #16213e;
+  --bg-dark-3: #0f0f23;
+  --bg-dark-panel: rgba(22, 33, 62, 0.95);
+  --bg-dark-overlay: rgba(15, 15, 35, 0.97);
+  --bg-game: #1a1a2e;
+  --bg-floor: #232342;
 
-  --text-primary: #c5e1e6;
-  --text-secondary: #b5d9e0;
-  --text-tertiary: #94adb6;
-  --text-muted: #6b8a96;
-  --text-white: #fff;
+  /* Text colors - warmer whites and grays */
+  --text-primary: #e8e8f0;
+  --text-secondary: #c4c4d4;
+  --text-tertiary: #9a9ab8;
+  --text-muted: #6c6c8a;
+  --text-white: #ffffff;
 
-  --accent-blue: #3b82f6;
-  --accent-purple: #8b5cf6;
-  --accent-pink: #ec4899;
-  --accent-cyan: #06b6d4;
-  --accent-green: #10b981;
+  /* Accent colors - vibrant but balanced */
+  --accent-blue: #6c63ff;
+  --accent-purple: #a855f7;
+  --accent-pink: #f472b6;
+  --accent-cyan: #22d3ee;
+  --accent-green: #34d399;
 
-  --btn-easy-1: #10b981;
-  --btn-easy-2: #059669;
-  --btn-normal-1: #3b82f6;
-  --btn-normal-2: #1d4ed8;
-  --btn-hard-1: #ec4899;
-  --btn-hard-2: #db2777;
+  /* Button gradients - softer, more elegant */
+  --btn-easy-1: #34d399;
+  --btn-easy-2: #10b981;
+  --btn-normal-1: #6c63ff;
+  --btn-normal-2: #4f46e5;
+  --btn-hard-1: #f472b6;
+  --btn-hard-2: #ec4899;
 
-  --wall-1: #132f4c;
-  --wall-2: #0d1f2d;
-  --wall-border: #3b82f6;
+  /* Wall colors */
+  --wall-1: #2a2a4a;
+  --wall-2: #1e1e38;
+  --wall-border: #6c63ff;
 
-  --border-color: rgba(59, 130, 246, 0.2);
-  --border-color-strong: rgba(59, 130, 246, 0.4);
-  --border-color-secondary: rgba(16, 185, 129, 0.3);
-  --btn-secondary-bg: rgba(59, 130, 246, 0.12);
-  --btn-secondary-border: rgba(59, 130, 246, 0.3);
+  /* Border colors - subtle glows */
+  --border-color: rgba(108, 99, 255, 0.2);
+  --border-color-strong: rgba(108, 99, 255, 0.4);
+  --border-color-secondary: rgba(52, 211, 153, 0.3);
+  --btn-secondary-bg: rgba(108, 99, 255, 0.1);
+  --btn-secondary-border: rgba(108, 99, 255, 0.35);
 
-  --overlay-bg: rgba(10, 25, 41, 0.88);
-  --overlay-btn-bg: rgba(59, 130, 246, 0.15);
-  --overlay-btn-border: rgba(59, 130, 246, 0.4);
-  --overlay-btn-primary-bg: rgba(59, 130, 246, 0.2);
-  --overlay-btn-primary-border: rgba(59, 130, 246, 0.5);
+  /* Overlay colors */
+  --overlay-bg: rgba(15, 15, 35, 0.92);
+  --overlay-btn-bg: rgba(108, 99, 255, 0.12);
+  --overlay-btn-border: rgba(108, 99, 255, 0.4);
+  --overlay-btn-primary-bg: rgba(108, 99, 255, 0.2);
+  --overlay-btn-primary-border: rgba(108, 99, 255, 0.55);
 
-  --portal-blue-bright: rgba(59, 130, 246, 0.85);
-  --portal-blue-mid: rgba(59, 130, 246, 0.35);
-  --portal-green-bright: rgba(16, 185, 129, 0.9);
-  --portal-green-mid: rgba(16, 185, 129, 0.4);
-  --portal-green-mid-active: rgba(5, 150, 105, 0.6);
-  --portal-pink: rgba(236, 72, 153, 0.75);
-  --portal-purple: rgba(139, 92, 246, 0.35);
+  /* Portal colors - magical glows */
+  --portal-blue-bright: rgba(108, 99, 255, 0.9);
+  --portal-blue-mid: rgba(108, 99, 255, 0.4);
+  --portal-green-bright: rgba(52, 211, 153, 0.95);
+  --portal-green-mid: rgba(52, 211, 153, 0.45);
+  --portal-green-mid-active: rgba(16, 185, 129, 0.65);
+  --portal-pink: rgba(244, 114, 182, 0.8);
+  --portal-purple: rgba(168, 85, 247, 0.4);
 
-  --map-bg-easy: linear-gradient(135deg, #4fb877 0%, #99c5ab 100%);
-  --map-bg-normal: linear-gradient(135deg, #14313d 0%, #0f242f 100%);
-  --map-bg-hard: linear-gradient(135deg, #3d0d0d 0%, #5a0f0f 100%);
+  /* Map backgrounds per difficulty */
+  --map-bg-easy: linear-gradient(145deg, #1a3a2e 0%, #0d2818 100%);
+  --map-bg-normal: linear-gradient(145deg, #1a1a2e 0%, #0f0f23 100%);
+  --map-bg-hard: linear-gradient(145deg, #2e1a2a 0%, #1f0d1a 100%);
 }
 
 * {
@@ -69,7 +78,7 @@
 }
 
 body {
-  background: linear-gradient(135deg, #0a1929 0%, #132f4c 50%, #0d1f2d 100%);
+  background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -95,9 +104,8 @@ body {
 .panel {
   background: var(--bg-dark-panel);
   border: 1px solid var(--border-color);
-  border-radius: 20px;
+  border-radius: 24px;
   padding: 40px;
-  /* NO box-shadow - creates extra layer */
 }
 
 .title {
@@ -105,7 +113,7 @@ body {
   letter-spacing: 6px;
   text-align: center;
   margin-bottom: 16px;
-  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
+  background: linear-gradient(135deg, #6c63ff 0%, #a855f7 50%, #f472b6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -144,7 +152,7 @@ button {
   font-family: inherit;
   font-size: 1.1rem;
   padding: 14px 36px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: none;
   cursor: pointer;
   font-weight: 600;
@@ -185,18 +193,22 @@ button.secondary {
   font-size: 1.5rem;
   margin-bottom: 16px;
   color: var(--text-secondary);
+  background: linear-gradient(135deg, #6c63ff, #a855f7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .details ul {
   list-style: none;
   padding-left: 0;
   color: var(--text-tertiary);
-  line-height: 2;
+  line-height: 2.2;
 }
 
 .details ul li::before {
   content: "▸ ";
-  color: var(--accent-blue);
+  color: var(--accent-purple);
   font-weight: bold;
   margin-right: 8px;
 }
@@ -248,8 +260,8 @@ button.secondary {
   height: calc(var(--game-rows) * var(--tile-size));
   grid-template-columns: repeat(var(--game-cols), var(--tile-size));
   grid-template-rows: repeat(var(--game-rows), var(--tile-size));
-  border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.15);
+  border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
 }
 
 .panel#gameScreen {
@@ -269,12 +281,12 @@ button.secondary {
 }
 
 #game.difficulty-easy .tile.floor {
-  background: #3a7d56;
+  background: #243d32;
 }
 
 #game.difficulty-easy .tile.wall {
-  background: linear-gradient(135deg, #2d5a3f, #1e4030);
-  border: 1px solid #4fb877;
+  background: #2d5a42;
+  border: 1px solid rgba(52, 211, 153, 0.25);
 }
 
 #game.difficulty-normal {
@@ -282,12 +294,12 @@ button.secondary {
 }
 
 #game.difficulty-normal .tile.floor {
-  background: #1f3550;
+  background: #232342;
 }
 
 #game.difficulty-normal .tile.wall {
-  background: linear-gradient(135deg, #132f4c, #0d1f2d);
-  border: 1px solid #3b82f6;
+  background: #2a2a4a;
+  border: 1px solid rgba(108, 99, 255, 0.25);
 }
 
 #game.difficulty-hard {
@@ -295,19 +307,12 @@ button.secondary {
 }
 
 #game.difficulty-hard .tile.floor {
-  background: #4a1a1a;
+  background: #3d2438;
 }
 
 #game.difficulty-hard .tile.wall {
-  background: linear-gradient(135deg, #5a0f0f, #3d0d0d);
-  border: 1px solid #ec4899;
-}
-
-/* ===== LAYER 1: Tiles (Background) ===== */
-.tiles-layer {
-  display: grid;
-  grid-template-columns: repeat(var(--game-cols), var(--tile-size));
-  grid-template-rows: repeat(var(--game-rows), var(--tile-size));
+  background: #4a2a42;
+  border: 1px solid rgba(244, 114, 182, 0.25);
 }
 
 .tile {
@@ -316,16 +321,12 @@ button.secondary {
 }
 
 .tile.floor {
-  background: #1f3550; /* default, overridden by difficulty */
+  background: #232342;
 }
 
 .tile.wall {
-  background: linear-gradient(135deg, var(--wall-1), var(--wall-2));
-  border: 1px solid var(--wall-border); /* default, overridden by difficulty */
-}
-
-.gameplay-layer {
-  pointer-events: none;
+  background: var(--wall-1);
+  border: 1px solid rgba(108, 99, 255, 0.2);
 }
 
 .box {
@@ -380,7 +381,7 @@ button.secondary {
     transparent 100%
   );
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 .player-portal.active {
@@ -393,9 +394,16 @@ button.secondary {
   );
 }
 
-/* ===== LAYER 3: HUD/Overlays - MERGED INTO ONE STACKING CONTEXT ===== */
-.topbar {
+/* ===== HUD Layer - Single fixed layer for all UI ===== */
+#hud-layer {
   position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.topbar {
+  position: absolute;
   top: 24px;
   left: 24px;
   right: 24px;
@@ -417,10 +425,10 @@ button.secondary {
 }
 
 #timerHud {
-  padding: 10px 24px;
-  border-radius: 20px;
+  padding: 12px 28px;
+  border-radius: 16px;
   border: 1px solid var(--border-color-secondary);
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(22, 33, 62, 0.95);
   text-transform: uppercase;
   min-width: 140px;
   display: flex;
@@ -447,20 +455,24 @@ button.secondary {
   gap: 12px;
   align-items: center;
   pointer-events: auto;
+  padding: 8px 16px;
+  background: rgba(22, 33, 62, 0.95);
+  border-radius: 16px;
+  border: 1px solid rgba(244, 114, 182, 0.2);
 }
 
 #livesHud .heart {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
 }
 
 #livesHud .heart.lost {
-  opacity: 0.25;
+  opacity: 0.2;
 }
 
 /* ===== Overlay (Pause/Win/Lose) ===== */
 #gameOverlay.game-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   background: var(--overlay-bg);
   display: flex;
@@ -468,18 +480,20 @@ button.secondary {
   justify-content: center;
   visibility: hidden;
   opacity: 0;
+  pointer-events: none;
 }
 
 #gameOverlay.game-overlay.visible {
   visibility: visible;
   opacity: 1;
+  pointer-events: auto;
 }
 
 .overlay-panel {
   min-width: 320px;
   max-width: 560px;
-  padding: 32px;
-  border-radius: 20px;
+  padding: 40px;
+  border-radius: 24px;
   background: var(--bg-dark-overlay);
   border: 1px solid var(--border-color-secondary);
   color: var(--text-white);
@@ -488,8 +502,8 @@ button.secondary {
 
 #overlayTitle {
   margin: 0 0 12px 0;
-  font-size: 2rem;
-  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  font-size: 2.2rem;
+  background: linear-gradient(135deg, #6c63ff 0%, #a855f7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -545,10 +559,10 @@ button.secondary {
 
 /* ===== Score HUD ===== */
 #scoreHud {
-  padding: 10px 24px;
-  border-radius: 20px;
-  border: 1px solid var(--color-border-secondary);
-  background: var(--color-bg-hud);
+  padding: 12px 28px;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: rgba(22, 33, 62, 0.95);
   min-width: 140px;
 
   display: flex;
@@ -563,7 +577,7 @@ button.secondary {
 #scoreHud .score-label {
   font-size: 0.7rem;
   letter-spacing: 1.5px;
-  color: var(--color-text-dim);
+  color: var(--text-muted);
 }
 
 /* Value */
@@ -571,5 +585,5 @@ button.secondary {
   font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 2px;
-  color: var(--color-text-secondary);
+  color: var(--text-primary);
 }
