@@ -61,6 +61,8 @@ function applySizingCssVars() {
 }
 applySizingCssVars();
 
+game.classList.add(`difficulty-${activeDifficulty}`);
+
 const hud = setupHud(initialLives);
 hud.renderScore(0);
 let boxes = new Map();

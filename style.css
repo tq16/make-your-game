@@ -56,6 +56,10 @@
   --portal-green-mid-active: rgba(5, 150, 105, 0.6);
   --portal-pink: rgba(236, 72, 153, 0.75);
   --portal-purple: rgba(139, 92, 246, 0.35);
+
+  --map-bg-easy: linear-gradient(135deg, #4fb877 0%, #99c5ab 100%);
+  --map-bg-normal: linear-gradient(135deg, #14313d 0%, #0f242f 100%);
+  --map-bg-hard: linear-gradient(135deg, #3d0d0d 0%, #5a0f0f 100%);
 }
 
 * {
@@ -238,7 +242,6 @@ button.secondary {
 #game {
   position: relative;
   display: grid;
-  background: linear-gradient(135deg, #14313d 0%, #0f242f 100%);
   overflow: hidden;
   margin: 0;
   width: calc(var(--game-cols) * var(--tile-size));
@@ -261,6 +264,45 @@ button.secondary {
   height: calc(var(--game-rows) * var(--tile-size));
 }
 
+#game.difficulty-easy {
+  background: var(--map-bg-easy);
+}
+
+#game.difficulty-easy .tile.floor {
+  background: #3a7d56;
+}
+
+#game.difficulty-easy .tile.wall {
+  background: linear-gradient(135deg, #2d5a3f, #1e4030);
+  border: 1px solid #4fb877;
+}
+
+#game.difficulty-normal {
+  background: var(--map-bg-normal);
+}
+
+#game.difficulty-normal .tile.floor {
+  background: #1f3550;
+}
+
+#game.difficulty-normal .tile.wall {
+  background: linear-gradient(135deg, #132f4c, #0d1f2d);
+  border: 1px solid #3b82f6;
+}
+
+#game.difficulty-hard {
+  background: var(--map-bg-hard);
+}
+
+#game.difficulty-hard .tile.floor {
+  background: #4a1a1a;
+}
+
+#game.difficulty-hard .tile.wall {
+  background: linear-gradient(135deg, #5a0f0f, #3d0d0d);
+  border: 1px solid #ec4899;
+}
+
 /* ===== LAYER 1: Tiles (Background) ===== */
 .tiles-layer {
   display: grid;
@@ -274,11 +316,12 @@ button.secondary {
 }
 
 .tile.floor {
-  background: #1f3550;
+  background: #1f3550; /* default, overridden by difficulty */
 }
 
 .tile.wall {
   background: linear-gradient(135deg, var(--wall-1), var(--wall-2));
+  border: 1px solid var(--wall-border); /* default, overridden by difficulty */
 }
 
 .gameplay-layer {
