@@ -24,3 +24,4 @@ export { createEnemyController } from "./enemy.js";
 export { createGameLoop } from "./loop.js";
 export { createTimer } from "./timer.js";
 export { createGameController } from "./gameController.js";
+export { createOverlay } from "./overlay.js";

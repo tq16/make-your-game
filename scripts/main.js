@@ -22,8 +22,8 @@ import {
   createGameLoop,
   createTimer,
   createGameController,
+  createOverlay,
 } from "./game.bundle.js";
-import { createOverlay } from "./overlay.js";
 
 const game = document.getElementById("game");
 
